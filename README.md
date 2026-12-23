@@ -41,17 +41,16 @@ npm run build
 npm start
 ```
 
-## Run on a phone
+## Open on a phone
 
-1. Publish or otherwise serve the app over HTTPS. iPhone motion access requires a secure context.
-2. Open the published URL on the phone.
-3. Tap **Start**. On iPhone, allow motion and orientation when asked.
-4. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
-5. Reach the brass goal before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life.
+Phone browsers cannot open this computer's `localhost`. Publish or otherwise serve the app at an **HTTPS** address, then on the phone open that URL in Safari (iPhone) or Chrome (Android).
 
-There are no on-screen arrows, d-pad, joystick, or arrow buttons.
+1. Tap **Start**.
+2. On iPhone, allow **Motion & Orientation Access** when asked. That prompt appears only after a tap, and only on HTTPS.
+3. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
+4. Reach the brass goal before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life.
 
-Phone browsers cannot open this machine's localhost. Use the published HTTPS URL for a real gyroscope check.
+There are no on-screen arrows, d-pad, joystick, or arrow buttons. Tilt is the only play control.
 
 ## Score API
 

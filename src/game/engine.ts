@@ -7,6 +7,7 @@ import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
+import { bindViewport, lockPlayfieldGestures, readViewportSize } from "./viewport";
 
 const BALL_RADIUS = 0.34;
 const FIXED_DT = 1 / 60;
@@ -72,7 +73,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const bootView = readViewportSize();
+  renderer.setSize(bootView.width, bootView.height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
@@ -83,7 +85,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xc5d5de, level.environment?.fogDensity ?? 0.008);
 
-  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 20000);
+  const camera = new THREE.PerspectiveCamera(55, bootView.width / bootView.height, 0.1, 20000);
   const materials = createMaterials();
 
   const sun = new THREE.Vector3();
@@ -245,7 +247,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const beginPlay = async () => {
     const allowed = await input.requestPermission();
     if (!allowed) {
-      ui.copy.textContent = "Motion access was declined. Dillo needs the phone gyroscope to roll.";
+      ui.copy.textContent = window.isSecureContext
+        ? "Motion access was declined. Allow motion and orientation for this page, then tap Start again."
+        : "Open Dillo over HTTPS on the phone, then tap Start and allow motion.";
       return;
     }
     input.start();
@@ -324,11 +328,13 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   }
 
   const onResize = () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const view = readViewportSize();
+    camera.aspect = view.width / view.height;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(view.width, view.height);
   };
-  window.addEventListener("resize", onResize);
+  const unbindViewport = bindViewport(onResize);
+  const unlockGestures = lockPlayfieldGestures(ui.canvasHost);
 
   const stepPhysics = (tiltX: number, tiltZ: number) => {
     const gravity = activeGravity(built, ballBody, level);
@@ -387,6 +393,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
         loseLife("Time ran out.");
       }
       const tilt = input.sample();
+      if (input.hasGyro() && ui.playStatus.textContent.startsWith("Waiting for the gyroscope")) {
+        ui.playStatus.textContent = "";
+      }
       accumulator += dt;
       let steps = 0;
       while (accumulator >= FIXED_DT && steps < 15) {
@@ -443,7 +452,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   return () => {
     cancelAnimationFrame(raf);
     window.clearTimeout(gyroWatch);
-    window.removeEventListener("resize", onResize);
+    unbindViewport();
+    unlockGestures();
     input.stop();
     events.free();
     world.free();
