@@ -62,10 +62,14 @@ export function buildLevel(
   }
   addGoal(level, world, group, materials, sensors);
   if (level.tray) addTray(level, world, group, materials);
-  const maze = buildMazeBox(level, world, materials);
-  group.add(maze.group);
+  let mazeFloorY = level.tray?.floorY ?? level.killY;
+  if (!level.tray) {
+    const maze = buildMazeBox(level, world, materials);
+    group.add(maze.group);
+    mazeFloorY = maze.bounds.floorY;
+  }
 
-  return { group, sensors, gravityZones, boosts, baseGravity, mazeFloorY: maze.bounds.floorY };
+  return { group, sensors, gravityZones, boosts, baseGravity, mazeFloorY };
 }
 
 function addPiece(

@@ -85,7 +85,7 @@ Falling below `killY`, touching a `hazard`, or letting `timeLimitSec` reach zero
 
 ### `tray`
 
-Level 1 is a wooden labyrinth box. `tray` builds the tray floor and the raised wooden rim around the course. The engine also stands that tray on a table. `minX`, `maxX`, `minZ`, and `maxZ` are the inner edges of the box. `floorY` is the top of the tray floor. `rimHeight` is how far the rim rises above that floor. `thickness` is the wood thickness. Leave the rim outside the course walls. If the ball drops onto the tray floor, and it is not in the goal hole, the run loses a life.
+Every course sits in a wooden labyrinth box. `tray` builds the tray floor and the raised wooden rim around the course. Courses get longer from level 1 to level 30. The engine also stands that tray on a table. `minX`, `maxX`, `minZ`, and `maxZ` are the inner edges of the box. `floorY` is the top of the tray floor. `rimHeight` is how far the rim rises above that floor. `thickness` is the wood thickness. Leave the rim outside the course walls. If the ball drops onto the tray floor, and it is not in the goal hole, the run loses a life.
 
 ## Piece types
 

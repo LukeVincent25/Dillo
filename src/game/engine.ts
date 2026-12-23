@@ -181,7 +181,7 @@ function run(
   configureWorld(world);
   const built = buildLevel(level, world, materials);
   scene.add(built.group);
-  addRoomWall(scene);
+  addRoomWall(scene, level);
 
   const { body: ballBody, collider: ballCollider } = createArmadilloBody(world, {
     x: level.spawn[0],
@@ -809,12 +809,13 @@ function chaseCamera(
   };
 }
 
-function addRoomWall(scene: THREE.Scene): void {
+function addRoomWall(scene: THREE.Scene, level: LevelDefinition): void {
   const wall = new THREE.Mesh(
     new THREE.PlaneGeometry(36, 16),
     new THREE.MeshStandardMaterial({ color: 0xc4b29a, roughness: 0.92, metalness: 0 }),
   );
-  wall.position.set(0, 4.2, -24);
+  const farZ = (level.tray?.minZ ?? level.goal.position[2]) - 8;
+  wall.position.set(0, 4.2, farZ);
   scene.add(wall);
 }
 
