@@ -55,11 +55,13 @@ Phone browsers cannot open this machine's localhost. Use the published HTTPS URL
 
 ## Score API
 
-Scores persist in the `scores` table.
+Scores persist in the `scores` table. The published app stores them in Postgres. Local development stores them in `.pglite/`, so a restart of `npm run dev` still lists scores that were saved earlier. Responses use `Cache-Control: no-store`.
+
+After a course clear, the win card can submit a name and score, then reload the board for that level.
 
 ### `GET /api/scores?level=1`
 
-Returns the top 10 scores for that level, highest first.
+Returns the top 10 scores for that level, highest first. Ties keep the earlier `createdAt`, then the lower `id`. If `level` is omitted, the API uses level 1.
 
 ```json
 {
@@ -82,6 +84,8 @@ Returns the top 10 scores for that level, highest first.
 
 ### `POST /api/scores`
 
+`Content-Type: application/json`
+
 ```json
 {
   "name": "Ada",
@@ -95,14 +99,35 @@ Returns the top 10 scores for that level, highest first.
 Rules:
 
 - `name`: 1–16 characters, letters, numbers, spaces, dots, dashes, or underscores
-- `score`: integer from 0 to 100000, and no higher than the level ruleset allows
+- `score`, `level`, `timeMs`, and `lives`: JSON integers, not strings or booleans
+- `score`: integer from 0 to 2700. The ruleset maximum is remaining seconds times 10, plus 500 for each life left
 - `level`: integer from 1 to 30
 - `timeMs`: integer from 0 to 120000
 - `lives`: integer from 1 to 3, the lives left when the course was cleared
 
-A saved score returns `201` and the stored row. Invalid input returns `400` with an `error` string.
+A saved score returns `201` and the stored row. Invalid input returns `400` with an `error` string. A database failure returns `500` with an `error` string.
 
 The in-game score is remaining seconds times 10, plus 500 for each life left.
+
+### Verify score saving
+
+With the app running:
+
+```bash
+curl -sS -X POST http://localhost:3000/api/scores \
+  -H 'content-type: application/json' \
+  -d '{"name":"Ada","score":1840,"level":1,"timeMs":42000,"lives":3}'
+
+curl -sS 'http://localhost:3000/api/scores?level=1'
+```
+
+The POST returns `201` and the stored row. The GET lists that row. Restart the server and GET again: the same score is still there.
+
+```bash
+npm run check:scores
+```
+
+That script submits a score, lists it, and checks that invalid scores are rejected.
 
 ## Rules
 

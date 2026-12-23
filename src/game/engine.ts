@@ -158,6 +158,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   let elapsed = 0;
   let invuln = 0;
   let wonScore = 0;
+  let savingScore = false;
   let last = performance.now();
   let accumulator = 0;
   let raf = 0;
@@ -291,11 +292,16 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   };
 
   async function submitScore(): Promise<void> {
+    if (savingScore) return;
+    savingScore = true;
+    const submit = ui.form.querySelector("button[type='submit']") as HTMLButtonElement | null;
+    if (submit) submit.disabled = true;
     ui.status.textContent = "Saving…";
     try {
       const response = await fetch("/api/scores", {
         method: "POST",
         headers: { "content-type": "application/json" },
+        cache: "no-store",
         body: JSON.stringify({
           name: ui.name.value,
           score: wonScore,
@@ -304,7 +310,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
           lives,
         }),
       });
-      const payload = (await response.json()) as { error?: string };
+      const payload = await readJson(response);
       if (!response.ok) {
         ui.status.textContent = payload.error ?? "Could not save the score.";
         return;
@@ -314,28 +320,39 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       await refreshBoard();
     } catch {
       ui.status.textContent = "Could not reach the score server.";
+    } finally {
+      savingScore = false;
+      if (submit) submit.disabled = false;
     }
   }
 
   async function refreshBoard(): Promise<void> {
     try {
-      const response = await fetch(`/api/scores?level=${level.id}`);
-      const payload = (await response.json()) as {
-        scores?: { name: string; score: number }[];
-      };
+      const response = await fetch(`/api/scores?level=${level.id}`, { cache: "no-store" });
+      const payload = await readJson(response);
       ui.board.replaceChildren();
-      for (const row of payload.scores ?? []) {
+      if (!response.ok) {
+        const item = document.createElement("li");
+        item.textContent = payload.error ?? "Could not load scores.";
+        ui.board.appendChild(item);
+        return;
+      }
+      const scores = Array.isArray(payload.scores) ? payload.scores : [];
+      for (const row of scores) {
         const item = document.createElement("li");
         item.textContent = `${row.name} — ${row.score}`;
         ui.board.appendChild(item);
       }
-      if ((payload.scores ?? []).length === 0) {
+      if (scores.length === 0) {
         const item = document.createElement("li");
         item.textContent = "No scores yet.";
         ui.board.appendChild(item);
       }
     } catch {
       ui.board.replaceChildren();
+      const item = document.createElement("li");
+      item.textContent = "Could not load scores.";
+      ui.board.appendChild(item);
     }
   }
 
@@ -482,6 +499,20 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     pmrem.dispose();
     renderer.dispose();
   };
+}
+
+async function readJson(response: Response): Promise<{
+  error?: string;
+  scores?: { name: string; score: number }[];
+}> {
+  try {
+    return (await response.json()) as {
+      error?: string;
+      scores?: { name: string; score: number }[];
+    };
+  } catch {
+    return {};
+  }
 }
 
 function createSkyTexture(): THREE.CanvasTexture {

@@ -1,8 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 import pg from "pg";
 
 const url = process.env.DATABASE_URL?.trim() ?? "";
-const files = (await readdir("migrations").catch(() => []))
+const migrationsDir = path.join(process.cwd(), "migrations");
+const files = (await readdir(migrationsDir).catch(() => []))
   .filter((f) => f.endsWith(".sql"))
   .sort();
 if (url === "" || files.length === 0) {
@@ -25,7 +27,7 @@ try {
   for (const file of files.filter((f) => !done.has(f))) {
     await client.query("begin");
     try {
-      await client.query(await readFile(`migrations/${file}`, "utf8"));
+      await client.query(await readFile(path.join(migrationsDir, file), "utf8"));
       await client.query("insert into schema_migrations (name) values ($1)", [file]);
       await client.query("commit");
       console.log(`migrate: applied ${file}`);
