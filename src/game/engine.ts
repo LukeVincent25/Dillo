@@ -2,9 +2,19 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { getLevel } from "@/levels";
 import { createArmadillo } from "./armadillo";
+import { mountHatRack } from "./hatUi";
+import { applyHat, getHat, isHatId, type HatId } from "./hats";
 import { TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
+import {
+  equipHat,
+  loadProgress,
+  newlyUnlockedHats,
+  reachLevel,
+  saveProgress,
+  type PlayerProgress,
+} from "./progress";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
 
@@ -25,6 +35,7 @@ type Hud = {
   board: HTMLOListElement;
   status: HTMLElement;
   playStatus: HTMLElement;
+  hatRack: ReturnType<typeof mountHatRack>;
 };
 
 type TestApi = {
@@ -33,6 +44,8 @@ type TestApi = {
   setTilt: (x: number, z: number) => void;
   setTimeLeft: (seconds: number) => void;
   setPaused: (paused: boolean) => void;
+  reachLevel: (level: number) => void;
+  equipHat: (hatId: string | null) => void;
   state: () => Record<string, unknown>;
 };
 
@@ -143,6 +156,19 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const armadillo = createArmadillo(BALL_RADIUS, materials);
   scene.add(armadillo);
 
+  let progress = saveProgress(reachLevel(loadProgress(), level.id));
+  applyHat(armadillo, progress.equippedHat, BALL_RADIUS);
+
+  const persistProgress = (next: PlayerProgress) => {
+    progress = saveProgress(next);
+    applyHat(armadillo, progress.equippedHat, BALL_RADIUS);
+    ui.hatRack.refresh(progress, onEquipHat);
+  };
+
+  const onEquipHat = (hatId: HatId | null) => {
+    persistProgress(equipHat(progress, hatId));
+  };
+
   const events = new RAPIER.EventQueue(true);
   const input = new TiltInput(dev, level.tuning?.tiltDegrees ?? 24, level.tuning?.tiltGain ?? 1);
 
@@ -152,6 +178,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   let elapsed = 0;
   let invuln = 0;
   let wonScore = 0;
+  let unlockedThisWin: HatId[] = [];
   let last = performance.now();
   let accumulator = 0;
   let raf = 0;
@@ -189,7 +216,11 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     } else if (phase === "won") {
       ui.overlay.hidden = false;
       ui.title.textContent = "Course clear";
-      ui.copy.textContent = `Score ${wonScore}. ${lives} ${lives === 1 ? "life" : "lives"} left.`;
+      const unlockNote =
+        unlockedThisWin.length === 0
+          ? ""
+          : ` Unlocked ${unlockedThisWin.map((id) => getHat(id).name).join(", ")}.`;
+      ui.copy.textContent = `Score ${wonScore}. ${lives} ${lives === 1 ? "life" : "lives"} left.${unlockNote}`;
       ui.primary.hidden = false;
       ui.primary.textContent = "Play again";
       ui.form.hidden = false;
@@ -204,6 +235,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     } else {
       ui.overlay.hidden = true;
     }
+    const showHats = phase === "title" || phase === "won" || phase === "gameover";
+    ui.hatRack.root.hidden = !showHats;
+    if (showHats) ui.hatRack.refresh(progress, onEquipHat);
     syncHud();
   };
 
@@ -241,6 +275,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     const timeBonus = Math.round(timeLeft * 10);
     wonScore = timeBonus + lives * 500;
     elapsed = level.timeLimitSec - timeLeft;
+    const before = progress;
+    persistProgress(reachLevel(progress, Math.min(30, level.id + 1)));
+    unlockedThisWin = newlyUnlockedHats(before, progress);
     setPhase("won");
   };
 
@@ -252,6 +289,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     }
     input.start();
     input.calibrate();
+    persistProgress(reachLevel(progress, level.id));
     lives = level.lives;
     timeLeft = level.timeLimitSec;
     resetBall();
@@ -431,6 +469,14 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       setPaused: (next: boolean) => {
         paused = next;
       },
+      reachLevel: (nextLevel: number) => {
+        persistProgress(reachLevel(progress, nextLevel));
+        syncOverlay();
+      },
+      equipHat: (hatId: string | null) => {
+        onEquipHat(hatId && isHatId(hatId) ? hatId : null);
+        syncOverlay();
+      },
       state: () => {
         const pos = ballBody.translation();
         return {
@@ -440,6 +486,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
           score: wonScore,
           position: { x: pos.x, y: pos.y, z: pos.z },
           gyro: input.hasGyro(),
+          highestLevelReached: progress.highestLevelReached,
+          unlockedHats: progress.unlockedHats,
+          equippedHat: progress.equippedHat,
         };
       },
     };
@@ -564,5 +613,6 @@ function mountUi(root: HTMLElement, dev: boolean): Hud & { canvasHost: HTMLEleme
     board: root.querySelector("[data-board]") as HTMLOListElement,
     status: root.querySelector("[data-status]") as HTMLElement,
     playStatus: root.querySelector("[data-play-status]") as HTMLElement,
+    hatRack: mountHatRack(root.querySelector(".card") as HTMLElement),
   };
 }
