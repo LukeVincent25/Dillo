@@ -8,7 +8,7 @@
     0.72,
     2.55
   ],
-  "killY": -5.38,
+  "killY": -1.75,
   "tuning": {
     "gravity": 16.657,
     "tiltDegrees": 23.714,
@@ -126,7 +126,7 @@
       ],
       "length": 5.2,
       "radius": 0.18,
-      "material": "steel"
+      "material": "walnut"
     },
     {
       "type": "box",
@@ -238,7 +238,7 @@
         0.3,
         2.15
       ],
-      "material": "stone"
+      "material": "oak"
     },
     {
       "type": "wall",
@@ -354,6 +354,76 @@
         3.62,
         0.46,
         0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -2.31,
+        -5.25
+      ],
+      "size": [
+        6.8,
+        0.36,
+        21.4
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -3.28,
+        -0.395,
+        -5.25
+      ],
+      "size": [
+        0.24,
+        3.47,
+        21.4
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        3.28,
+        -0.395,
+        -5.25
+      ],
+      "size": [
+        0.24,
+        3.47,
+        21.4
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.395,
+        5.33
+      ],
+      "size": [
+        6.32,
+        3.47,
+        0.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.395,
+        -15.83
+      ],
+      "size": [
+        6.32,
+        3.47,
+        0.24
       ],
       "material": "walnut"
     }

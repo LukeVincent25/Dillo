@@ -164,5 +164,6 @@ Jumps are gaps between solid pieces, usually launched by a `ramp` or a `boost`. 
 
 - Keep the ball radius at 0.34. A strip narrower than about 0.9 leaves almost no margin.
 - Rails are optional. Level 1 uses rails on wide decks and leaves the narrow strip open so falling off is the lesson.
+- Levels 2–30 sit inside a wooden tray with a raised walnut rim. The course, tray, and rim use oak or walnut. Falling off the course still drops below `killY` and costs a life.
 - Support posts under level 1 are visual only and are not part of the level file.
 - Unknown piece types fail validation. Add a new mechanic to the engine and to this document before using it in a level file.
