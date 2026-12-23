@@ -17,7 +17,7 @@ Dillo loads courses from data. The engine in `src/game/` builds physics and mesh
 2. Import the file in `src/levels/index.ts` and add it to `LEVELS`.
 3. Run `npm run validate:levels` after updating that script if you add required checks. The runtime validator is `src/game/validateLevel.ts`.
 
-The current game boots level 1. A later worker can add a level select that calls `getLevel(id)`.
+The start menu boots an installed level through `getLevel(id)`. **Play** starts level 1. **Continue** resumes saved progress from `src/game/progress.ts`. **Levels** lists all 30 slots: installed unlocked courses call `getLevel(id)`, and empty slots stay closed until they are registered here.
 
 ## Coordinates
 

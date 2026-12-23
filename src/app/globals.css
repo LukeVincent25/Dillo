@@ -81,7 +81,8 @@ html, body {
   background: linear-gradient(180deg, rgba(20, 28, 34, 0.18), rgba(20, 16, 12, 0.42));
 }
 
-.overlay[hidden], .banner[hidden], form[hidden], ol[hidden], button[hidden] {
+.overlay[hidden], .banner[hidden], form[hidden], ol[hidden], button[hidden],
+.menu-actions[hidden], .levels-panel[hidden] {
   display: none !important;
 }
 
@@ -121,6 +122,48 @@ button {
   background: var(--accent);
   color: #2a2116;
   font: 600 16px ui-sans-serif, system-ui, sans-serif;
+}
+
+.menu-actions, .levels-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.menu-actions button, .levels-panel > button, button.secondary, .level-pick {
+  width: 100%;
+}
+
+button.secondary, .level-pick {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.level-list {
+  display: grid;
+  gap: 8px;
+  max-height: min(46vh, 360px);
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.level-pick {
+  border-radius: 14px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.level-pick:disabled {
+  opacity: 0.55;
+}
+
+.card .menu-actions, .card .levels-panel, .card [data-menu], .card [data-primary] {
+  margin-top: 4px;
+}
+
+.card [data-menu] {
+  margin-top: 10px;
+  width: 100%;
 }
 
 form {

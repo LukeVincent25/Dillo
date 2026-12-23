@@ -1,30 +1,41 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
-import { getLevel } from "@/levels";
+import { FIRST_LEVEL, getLevel, hasLevel } from "@/levels";
 import { createArmadillo } from "./armadillo";
 import { TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
+import {
+  continueLevelId,
+  hasProgress,
+  recordLevelClear,
+  recordLevelStart,
+} from "./progress";
+import {
+  bindStartMenu,
+  continuePlayLevelId,
+  playLevelId,
+  renderStartMenu,
+  type StartMenuUi,
+} from "./startMenu";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
 
 const BALL_RADIUS = 0.34;
 const FIXED_DT = 1 / 60;
 
-type Hud = {
+type Hud = StartMenuUi & {
   lives: HTMLElement;
   timer: HTMLElement;
   level: HTMLElement;
   banner: HTMLElement;
-  overlay: HTMLElement;
-  title: HTMLElement;
-  copy: HTMLElement;
   primary: HTMLButtonElement;
   form: HTMLFormElement;
   name: HTMLInputElement;
   board: HTMLOListElement;
   status: HTMLElement;
   playStatus: HTMLElement;
+  canvasHost: HTMLElement;
 };
 
 type TestApi = {
@@ -34,6 +45,11 @@ type TestApi = {
   setTimeLeft: (seconds: number) => void;
   setPaused: (paused: boolean) => void;
   state: () => Record<string, unknown>;
+};
+
+type RunOptions = {
+  autoStart?: boolean;
+  onRequestLevel: (levelId: number, startNow: boolean) => void;
 };
 
 declare global {
@@ -56,7 +72,18 @@ export function startGame(root: HTMLElement): () => void {
   async function boot(): Promise<void> {
     await RAPIER.init();
     if (disposed) return;
-    cleanup = run(ui, dev);
+    const startId = hasProgress() && hasLevel(continueLevelId()) ? continueLevelId() : FIRST_LEVEL;
+    launch(startId, false);
+  }
+
+  function launch(levelId: number, autoStart: boolean): void {
+    if (disposed) return;
+    cleanup();
+    const safeId = hasLevel(levelId) ? levelId : FIRST_LEVEL;
+    cleanup = run(ui, dev, safeId, {
+      autoStart,
+      onRequestLevel: (nextId, startNow) => launch(nextId, startNow),
+    });
   }
 
   return () => {
@@ -67,9 +94,10 @@ export function startGame(root: HTMLElement): () => void {
   };
 }
 
-function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
-  const level = getLevel(1);
+function run(ui: Hud, dev: boolean, levelId: number, options: RunOptions): () => void {
+  const level = getLevel(levelId);
   validateLevel(level);
+  ui.canvasHost.replaceChildren();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -172,21 +200,29 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     const s = String(whole % 60).padStart(2, "0");
     ui.timer.textContent = `${m}:${s}`;
     ui.level.textContent = level.name;
-    ui.banner.hidden = phase === "title" || phase === "boot";
+    ui.banner.hidden = phase === "title" || phase === "levelselect" || phase === "boot";
+  };
+
+  const hideStartMenu = () => {
+    ui.home.hidden = true;
+    ui.levelsPanel.hidden = true;
+    ui.play.hidden = true;
+    ui.continueBtn.hidden = true;
+    ui.levelsBtn.hidden = true;
+    ui.levelsBack.hidden = true;
   };
 
   const syncOverlay = () => {
     ui.form.hidden = true;
     ui.board.hidden = true;
     ui.status.textContent = "";
-    if (phase === "title") {
-      ui.overlay.hidden = false;
-      ui.title.textContent = "Dillo";
-      ui.copy.textContent =
-        "A rolled armadillo, a wooden course, and your phone. Tilt to roll. There are no on-screen arrows.";
-      ui.primary.hidden = false;
-      ui.primary.textContent = "Start";
+    if (phase === "title" || phase === "levelselect") {
+      ui.primary.hidden = true;
+      renderStartMenu(ui, phase === "levelselect" ? "levels" : "home");
+      ui.levelsBack.hidden = phase !== "levelselect";
     } else if (phase === "won") {
+      hideStartMenu();
+      ui.menuBtn.hidden = false;
       ui.overlay.hidden = false;
       ui.title.textContent = "Course clear";
       ui.copy.textContent = `Score ${wonScore}. ${lives} ${lives === 1 ? "life" : "lives"} left.`;
@@ -196,12 +232,16 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       ui.board.hidden = false;
       void refreshBoard();
     } else if (phase === "gameover") {
+      hideStartMenu();
+      ui.menuBtn.hidden = false;
       ui.overlay.hidden = false;
       ui.title.textContent = "Game over";
       ui.copy.textContent = "The armadillo is out of lives.";
       ui.primary.hidden = false;
       ui.primary.textContent = "Try again";
     } else {
+      hideStartMenu();
+      ui.menuBtn.hidden = true;
       ui.overlay.hidden = true;
     }
     syncHud();
@@ -241,17 +281,36 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     const timeBonus = Math.round(timeLeft * 10);
     wonScore = timeBonus + lives * 500;
     elapsed = level.timeLimitSec - timeLeft;
+    recordLevelClear(level.id);
     setPhase("won");
   };
 
-  const beginPlay = async () => {
+  const requestLevel = async (nextLevelId: number) => {
+    if (nextLevelId === level.id) {
+      void beginPlay();
+      return;
+    }
     const allowed = await input.requestPermission();
     if (!allowed) {
+      ui.overlay.hidden = false;
       ui.copy.textContent = "Motion access was declined. Dillo needs the phone gyroscope to roll.";
       return;
     }
+    options.onRequestLevel(nextLevelId, true);
+  };
+
+  const beginPlay = async (skipPermission = false) => {
+    if (!skipPermission) {
+      const allowed = await input.requestPermission();
+      if (!allowed) {
+        ui.overlay.hidden = false;
+        ui.copy.textContent = "Motion access was declined. Dillo needs the phone gyroscope to roll.";
+        return;
+      }
+    }
     input.start();
     input.calibrate();
+    recordLevelStart(level.id);
     lives = level.lives;
     timeLeft = level.timeLimitSec;
     resetBall();
@@ -267,8 +326,26 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     }
   };
 
+  bindStartMenu(ui, {
+    play: () => {
+      void requestLevel(playLevelId());
+    },
+    continueRun: () => {
+      void requestLevel(continuePlayLevelId());
+    },
+    openLevels: () => setPhase("levelselect"),
+    closeLevels: () => setPhase("title"),
+    pickLevel: (nextLevelId) => {
+      void requestLevel(nextLevelId);
+    },
+  });
+
   ui.primary.onclick = () => {
-    if (phase === "title" || phase === "won" || phase === "gameover") void beginPlay();
+    if (phase === "won" || phase === "gameover") void beginPlay();
+  };
+
+  ui.menuBtn.onclick = () => {
+    if (phase === "won" || phase === "gameover") setPhase("title");
   };
 
   ui.form.onsubmit = (event) => {
@@ -417,7 +494,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
 
   camera.position.set(0, 4.2, 8.5);
   camera.lookAt(0, 0.4, 0);
-  setPhase("title");
+  if (options.autoStart) void beginPlay(true);
+  else setPhase("title");
   raf = requestAnimationFrame(frame);
 
   if (dev) {
@@ -523,7 +601,7 @@ function addSupports(scene: THREE.Scene, materials: ReturnType<typeof createMate
   }
 }
 
-function mountUi(root: HTMLElement, dev: boolean): Hud & { canvasHost: HTMLElement } {
+function mountUi(root: HTMLElement, dev: boolean): Hud {
   root.innerHTML = `
     <div class="canvas-host"></div>
     <div class="banner" hidden>
@@ -537,7 +615,17 @@ function mountUi(root: HTMLElement, dev: boolean): Hud & { canvasHost: HTMLEleme
         <p class="eyebrow">Tilt marble</p>
         <h1 data-title>Dillo</h1>
         <p data-copy></p>
-        <button type="button" data-primary>Start</button>
+        <div class="menu-actions" data-home>
+          <button type="button" data-play>Play</button>
+          <button type="button" class="secondary" data-continue hidden>Continue</button>
+          <button type="button" class="secondary" data-levels>Levels</button>
+        </div>
+        <div class="levels-panel" data-levels-panel hidden>
+          <div class="level-list" data-level-list></div>
+          <button type="button" class="secondary" data-levels-back>Back</button>
+        </div>
+        <button type="button" data-primary hidden>Start</button>
+        <button type="button" class="secondary" data-menu hidden>Menu</button>
         <form data-form hidden>
           <label>Name <input data-name maxlength="16" autocomplete="nickname" /></label>
           <button type="submit">Save score</button>
@@ -558,6 +646,14 @@ function mountUi(root: HTMLElement, dev: boolean): Hud & { canvasHost: HTMLEleme
     overlay: root.querySelector(".overlay") as HTMLElement,
     title: root.querySelector("[data-title]") as HTMLElement,
     copy: root.querySelector("[data-copy]") as HTMLElement,
+    home: root.querySelector("[data-home]") as HTMLElement,
+    play: root.querySelector("[data-play]") as HTMLButtonElement,
+    continueBtn: root.querySelector("[data-continue]") as HTMLButtonElement,
+    levelsBtn: root.querySelector("[data-levels]") as HTMLButtonElement,
+    levelsPanel: root.querySelector("[data-levels-panel]") as HTMLElement,
+    levelList: root.querySelector("[data-level-list]") as HTMLElement,
+    levelsBack: root.querySelector("[data-levels-back]") as HTMLButtonElement,
+    menuBtn: root.querySelector("[data-menu]") as HTMLButtonElement,
     primary: root.querySelector("[data-primary]") as HTMLButtonElement,
     form: root.querySelector("[data-form]") as HTMLFormElement,
     name: root.querySelector("[data-name]") as HTMLInputElement,
