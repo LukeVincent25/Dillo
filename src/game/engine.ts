@@ -33,6 +33,7 @@ type TestApi = {
   start: () => Promise<void>;
   setTilt: (x: number, z: number) => void;
   setTimeLeft: (seconds: number) => void;
+  setPaused: (paused: boolean) => void;
   state: () => Record<string, unknown>;
 };
 
@@ -156,6 +157,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   let last = performance.now();
   let accumulator = 0;
   let raf = 0;
+  let paused = false;
   let gyroWatch = 0;
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
@@ -385,7 +387,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     const rawDt = Math.max(0, (now - last) / 1000);
     last = now;
     const dt = Math.min(rawDt, 0.25);
-    if (phase === "playing") {
+    if (phase === "playing" && !paused) {
       timeLeft -= Math.min(rawDt, 1);
       invuln = Math.max(0, invuln - dt);
       if (timeLeft <= 0) {
@@ -434,6 +436,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       setTilt: (x, z) => input.setDevTilt(x, z),
       setTimeLeft: (seconds: number) => {
         timeLeft = seconds;
+      },
+      setPaused: (next: boolean) => {
+        paused = next;
       },
       state: () => {
         const pos = ballBody.translation();
