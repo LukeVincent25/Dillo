@@ -242,11 +242,11 @@ export function shellMaps(): SurfaceMaps {
   const rough = new Uint8ClampedArray(size * size * 4);
   const height = new Float32Array(size * size);
   const bands = 9;
-  const light = hexToRgb("#d7b57a");
-  const mid = hexToRgb("#a67c48");
-  const dark = hexToRgb("#6a4a2c");
-  const seam = hexToRgb("#7a5340");
-  const wear = hexToRgb("#edd4a0");
+  const light = hexToRgb("#cfc3a6");
+  const mid = hexToRgb("#8d8068");
+  const dark = hexToRgb("#3c342c");
+  const seam = hexToRgb("#2a221c");
+  const wear = hexToRgb("#e4d8bc");
   const skin = hexToRgb("#c48474");
 
   const hexDist = (px: number, py: number, scale: number) => {

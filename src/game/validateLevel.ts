@@ -41,6 +41,13 @@ export function validateLevel(level: LevelDefinition): void {
   }
   if (level.tray) validateTray(level.id, level.tray);
   for (const piece of level.pieces) validatePiece(level.id, piece);
+  if (level.id === 1) {
+    for (const piece of level.pieces) {
+      if (piece.type === "wall" && !(piece.size[1] >= 0.68)) {
+        throw new Error("Level 1 walls must be at least as tall as the armadillo.");
+      }
+    }
+  }
 }
 
 function validateTray(levelId: number, tray: NonNullable<LevelDefinition["tray"]>): void {

@@ -85,8 +85,9 @@ export function surfaceCollider(kind: SurfaceKind, size: [number, number, number
   const hy = size[1] / 2;
   const hz = size[2] / 2;
   const border = Math.min(0.028, hx * 0.28, hy * 0.28, hz * 0.28);
+  // Walls stay sharp boxes so a tall rim keeps its full height and the ball cannot ride the rounded top out.
   const desc =
-    border > 0.006
+    kind !== "wall" && border > 0.006
       ? RAPIER.ColliderDesc.roundCuboid(hx - border, hy - border, hz - border, border)
       : RAPIER.ColliderDesc.cuboid(hx, hy, hz);
   return desc
@@ -159,6 +160,28 @@ export function loopSurface(
     }
   }
   return { vertices: new Float32Array(vertices), indices: new Uint32Array(indices) };
+}
+
+/** Highest tray rim or course wall. The finish blast has to clear this. */
+export function containmentTop(level: {
+  tray?: { floorY: number; rimHeight: number };
+  pieces: Array<{ type: string; position?: readonly number[]; size?: readonly number[] }>;
+}): number {
+  let top = Number.NEGATIVE_INFINITY;
+  if (level.tray) top = Math.max(top, level.tray.floorY + level.tray.rimHeight);
+  for (const piece of level.pieces) {
+    if (piece.type !== "wall" || !piece.position || !piece.size) continue;
+    top = Math.max(top, piece.position[1] + piece.size[1] / 2);
+  }
+  return top;
+}
+
+/** Launch hard enough to leave the tray and climb into the sky. */
+export function skyLaunchSpeed(blast: number, gravity: number, floorY: number, rimTop: number): number {
+  const targetApex = (Number.isFinite(rimTop) ? rimTop : floorY + 2) + 5.6;
+  const rise = Math.max(6.4, targetApex - floorY);
+  const needed = Math.sqrt(2 * Math.max(1, gravity) * rise);
+  return Math.max(blast, needed);
 }
 
 function surfaceFriction(kind: SurfaceKind): number {

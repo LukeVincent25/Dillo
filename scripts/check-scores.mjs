@@ -22,13 +22,13 @@ const name = `Chk${stamp}`;
 const created = await request("/api/scores", {
   method: "POST",
   headers: { "content-type": "application/json" },
-  body: JSON.stringify({ name, score: 1840, level: 1, timeMs: 42000, lives: 3 }),
+  body: JSON.stringify({ name, score: 1840, level: 30, timeMs: 42000, lives: 0 }),
 });
 assert(created.status === 201, `POST valid score expected 201, got ${created.status}`);
 assert(created.body?.score?.name === name, "POST valid score did not return the saved name");
 assert(created.headers.get("cache-control")?.includes("no-store"), "POST missing Cache-Control: no-store");
 
-const listed = await request("/api/scores?level=1");
+const listed = await request("/api/scores?level=30");
 assert(listed.status === 200, `GET scores expected 200, got ${listed.status}`);
 assert(
   Array.isArray(listed.body?.scores) && listed.body.scores.some((row) => row.name === name && row.score === 1840),
@@ -52,9 +52,16 @@ assert(coerced.status === 400, `POST boolean score expected 400, got ${coerced.s
 const tooHigh = await request("/api/scores", {
   method: "POST",
   headers: { "content-type": "application/json" },
-  body: JSON.stringify({ name: "High", score: 2701, level: 1, timeMs: 1, lives: 3 }),
+  body: JSON.stringify({ name: "High", score: 81001, level: 1, timeMs: 1, lives: 0 }),
 });
-assert(tooHigh.status === 400, `POST score 2701 expected 400, got ${tooHigh.status}`);
+assert(tooHigh.status === 400, `POST score 81001 expected 400, got ${tooHigh.status}`);
+
+const stillAlive = await request("/api/scores", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ name: "Alive", score: 100, level: 1, timeMs: 1, lives: 3 }),
+});
+assert(stillAlive.status === 400, `POST lives 3 expected 400, got ${stillAlive.status}`);
 
 console.log("check-scores: ok");
-console.log(`saved ${name} and listed it on level 1`);
+console.log(`saved ${name} and listed it on level 30`);

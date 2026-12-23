@@ -21,7 +21,7 @@ export type ScorePayload = {
 };
 
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,15}$/;
-const MAX_SCORE = 120 * 10 + 3 * 500;
+const MAX_SCORE = 30 * (120 * 10 + 3 * 500);
 
 export function parseScoreInput(body: unknown):
   | { ok: true; value: { name: string; score: number; level: number; timeMs: number; lives: number } }
@@ -47,8 +47,11 @@ export function parseScoreInput(body: unknown):
   if (timeMs === null || timeMs < 0 || timeMs > 120000) {
     return { ok: false, error: "Time is out of range." };
   }
-  if (lives === null || lives < 1 || lives > 3) {
-    return { ok: false, error: "Lives must be from 1 to 3." };
+  if (lives === null || lives < 0 || lives > 3) {
+    return { ok: false, error: "Lives must be from 0 to 3." };
+  }
+  if (lives !== 0) {
+    return { ok: false, error: "Scores save only when all lives are lost." };
   }
   if (score > MAX_SCORE) return { ok: false, error: "Score is higher than this ruleset allows." };
   return { ok: true, value: { name, score, level, timeMs, lives } };

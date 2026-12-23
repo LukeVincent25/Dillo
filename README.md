@@ -45,20 +45,20 @@ npm start
 
 Phone browsers cannot open this computer's `localhost`. Publish or otherwise serve the app at an **HTTPS** address, then on the phone open that URL in Safari (iPhone) or Chrome (Android).
 
-1. Tap **Play**, or **Continue** if this phone already has progress. **Levels** opens the course list.
-2. On iPhone, allow **Motion & Orientation Access** when asked. That prompt appears only after a tap, and only on HTTPS.
+1. Open the page. Level 1 begins.
+2. On iPhone, tap once and allow **Motion & Orientation Access** when asked. That prompt appears only after a tap, and only on HTTPS.
 3. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
-4. Roll through the wooden tray and into the hole before the two-minute timer ends. The hole blasts the armadillo upward and clears the course. You have 3 lives. Falling onto the tray floor, touching a hazard, or running out of time costs a life.
+4. Roll through the wooden tray and into the hole before the two-minute timer ends. The hole blasts the armadillo upward and opens the next level, with no message on screen. You have 3 lives. Falling onto the tray floor, touching a hazard, or running out of time costs a life.
 
 There are no on-screen arrows, d-pad, joystick, or arrow buttons. Tilt is the only play control.
 
-Hats unlock as you reach later levels. Pick one from the title card. Hats are visual only.
+Hats unlock as you reach later levels. Hats are visual only.
 
 ## Score API
 
 Scores persist in the `scores` table. The published app stores them in Postgres. Local development stores them in `.pglite/`, so a restart of `npm run dev` still lists scores that were saved earlier. Responses use `Cache-Control: no-store`.
 
-After a course clear, the win card can submit a name and score, then reload the board for that level.
+A course clear does not save a score. The sky blast opens the next level. A score saves only when the run ends at 0 lives. The game-over card shows that score and the board.
 
 ### `GET /api/scores?level=1`
 
@@ -101,14 +101,14 @@ Rules:
 
 - `name`: 1–16 characters, letters, numbers, spaces, dots, dashes, or underscores
 - `score`, `level`, `timeMs`, and `lives`: JSON integers, not strings or booleans
-- `score`: integer from 0 to 2700. The ruleset maximum is remaining seconds times 10, plus 500 for each life left
+- `score`: integer from 0 to 81000. Each cleared course adds remaining seconds times 10, plus 500 for each life left
 - `level`: integer from 1 to 30
 - `timeMs`: integer from 0 to 120000
-- `lives`: integer from 1 to 3, the lives left when the course was cleared
+- `lives`: must be `0`. Scores save only when all lives are lost
 
 A saved score returns `201` and the stored row. Invalid input returns `400` with an `error` string. A database failure returns `500` with an `error` string.
 
-The in-game score is remaining seconds times 10, plus 500 for each life left.
+The in-game score for a cleared course is remaining seconds times 10, plus 500 for each life left. The saved run score is the sum of those clears.
 
 ### Verify score saving
 
@@ -117,7 +117,7 @@ With the app running:
 ```bash
 curl -sS -X POST http://localhost:3000/api/scores \
   -H 'content-type: application/json' \
-  -d '{"name":"Ada","score":1840,"level":1,"timeMs":42000,"lives":3}'
+  -d '{"name":"Ada","score":1840,"level":1,"timeMs":42000,"lives":0}'
 
 curl -sS 'http://localhost:3000/api/scores?level=1'
 ```
@@ -132,7 +132,7 @@ That script submits a score, lists it, and checks that invalid scores are reject
 
 ## Rules
 
-- Open the start menu. **Play** starts level 1. **Continue** appears after progress exists and resumes the saved course. **Levels** opens the course list for unlocked, installed levels.
-- Clear the ramp and the narrow strip, then roll into the hole. The hole blasts the armadillo up.
+- Open the page. Level 1 begins.
+- Clear the ramp and the narrow strip, then roll into the hole. The hole blasts the armadillo up and continues into the next level.
 - Win, restart, 3 lives, and a 2-minute timer are on the level.
 - At 0 lives the run is over.

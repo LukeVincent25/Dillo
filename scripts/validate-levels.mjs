@@ -31,6 +31,8 @@ for (const file of files) {
     if (!level.tray || !(level.tray.rimHeight > 0) || !(level.tray.thickness > 0)) {
       fail("level 1 needs a wooden tray");
     }
+    const shortWall = level.pieces.find((piece) => piece.type === "wall" && !(piece.size?.[1] >= 0.68));
+    if (shortWall) fail("level 1 walls must be at least as tall as the armadillo");
   } else {
     const holeBoost = level.pieces.some(
       (piece) =>

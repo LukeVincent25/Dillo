@@ -45,7 +45,7 @@ Dillo loads courses from data. The engine in `src/game/` builds physics and mesh
 2. Import the file in `src/levels/index.ts` and add it to `LEVELS`.
 3. Run `npm run validate:levels` after updating that script if you add required checks. The runtime validator is `src/game/validateLevel.ts`.
 
-The start menu boots an installed level through `getLevel(id)`. **Play** starts level 1. **Continue** resumes saved progress. **Levels** lists the installed courses.
+Opening the game boots level 1 through `getLevel(id)`. Later courses open after a clear.
 
 ## Coordinates
 
@@ -81,7 +81,7 @@ The start menu boots an installed level through `getLevel(id)`. **Play** starts 
 
 `tuning.tiltDegrees` is the phone tilt that maps to full input. Lower values make the ball twitchier. `maxSpeed` caps speed across the course; falling and jump arcs keep their vertical speed. Raise difficulty later with longer courses, higher `maxSpeed`, tighter `tiltDegrees`, narrower strips, and smaller jump landings. Level 30 should be extremely hard. Level 1 stays forgiving: a ramp, then one narrow strip.
 
-Falling below `killY`, touching a `hazard`, or letting `timeLimitSec` reach zero costs one life and resets the ball to `spawn`. At 0 lives the run ends.
+Falling below `killY`, touching a `hazard`, or letting `timeLimitSec` reach zero costs one life and resets the ball to `spawn`. At 0 lives the run ends and the run score is saved. A course clear does not save a score.
 
 ### `tray`
 
@@ -163,7 +163,7 @@ Leave an opening in the deck under the hole. A solid box across the finish will 
 { "type": "goal", "shape": "hole", "position": [0, 0, -14], "radius": 0.56, "depth": 1.15, "blast": 12 }
 ```
 
-The ball wins only after it has dropped into the hole and been blasted upward. Levels 2–30 already cut that hole into the last deck and keep an upward boost in the shaft.
+The ball finishes only after it drops into the hole and is blasted up out of the tray and into the sky. After that skyward launch, the run continues into the next level. The last level shows the clear screen. The blast shows no message. During normal play, the tray rim and tall walls still keep the ball on the course. Levels 2–30 already cut that hole into the last deck.
 
 ## Jumps
 
@@ -172,7 +172,7 @@ Jumps are gaps between solid pieces, usually launched by a `ramp` or a `boost`. 
 ## Authoring notes
 
 - Keep the ball radius at 0.34. A strip narrower than about 0.9 leaves almost no margin.
-- Rails are optional. Level 1 uses rails on wide decks and leaves the narrow strip open so falling off is the lesson.
+- Rails are optional. Level 1 uses rails on wide decks and leaves the narrow strip open so falling off is the lesson. Those level 1 walls are at least as tall as the armadillo, 0.68.
 - Levels 2–30 sit inside a wooden marble-maze tray with a raised walnut rim. The course, tray, and rim use oak or walnut. Falling off the course still drops below `killY` and costs a life.
 - Level 1 sits in a wooden tray on a table. The tray floor and raised rim come from the `tray` field.
 - Unknown piece types fail validation. Add a new mechanic to the engine and to this document before using it in a level file.

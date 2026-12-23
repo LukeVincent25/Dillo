@@ -45,20 +45,20 @@
     },
     {
       "type": "wall",
-      "position": [-1.83, 0.4, 1.55],
-      "size": [0.16, 0.5, 4.3],
+      "position": [-1.83, 0.55, 1.55],
+      "size": [0.16, 0.78, 4.3],
       "material": "walnut"
     },
     {
       "type": "wall",
-      "position": [1.83, 0.4, 1.55],
-      "size": [0.16, 0.5, 4.3],
+      "position": [1.83, 0.55, 1.55],
+      "size": [0.16, 0.78, 4.3],
       "material": "walnut"
     },
     {
       "type": "wall",
-      "position": [0, 0.4, 3.78],
-      "size": [3.82, 0.5, 0.16],
+      "position": [0, 0.55, 3.78],
+      "size": [3.82, 0.78, 0.16],
       "material": "walnut"
     },
     {
@@ -70,15 +70,15 @@
     },
     {
       "type": "wall",
-      "position": [-1.83, -0.08, -2.05],
-      "size": [0.16, 0.46, 4.55],
+      "position": [-1.83, 0.08, -2.05],
+      "size": [0.16, 0.78, 4.55],
       "rotationDeg": [-16, 0, 0],
       "material": "walnut"
     },
     {
       "type": "wall",
-      "position": [1.83, -0.08, -2.05],
-      "size": [0.16, 0.46, 4.55],
+      "position": [1.83, 0.08, -2.05],
+      "size": [0.16, 0.78, 4.55],
       "rotationDeg": [-16, 0, 0],
       "material": "walnut"
     },
@@ -90,14 +90,14 @@
     },
     {
       "type": "wall",
-      "position": [-1.83, -0.56, -6.35],
-      "size": [0.16, 0.5, 4.1],
+      "position": [-1.83, -0.42, -6.35],
+      "size": [0.16, 0.78, 4.1],
       "material": "walnut"
     },
     {
       "type": "wall",
-      "position": [1.83, -0.56, -6.35],
-      "size": [0.16, 0.5, 4.1],
+      "position": [1.83, -0.42, -6.35],
+      "size": [0.16, 0.78, 4.1],
       "material": "walnut"
     },
     {
@@ -142,20 +142,20 @@
     },
     {
       "type": "wall",
-      "position": [-1.93, -0.56, -16.45],
-      "size": [0.16, 0.5, 3.7],
+      "position": [-1.93, -0.42, -16.45],
+      "size": [0.16, 0.78, 3.7],
       "material": "walnut"
     },
     {
       "type": "wall",
-      "position": [1.93, -0.56, -16.45],
-      "size": [0.16, 0.5, 3.7],
+      "position": [1.93, -0.42, -16.45],
+      "size": [0.16, 0.78, 3.7],
       "material": "walnut"
     },
     {
       "type": "wall",
-      "position": [0, -0.56, -18.38],
-      "size": [4.02, 0.5, 0.16],
+      "position": [0, -0.42, -18.38],
+      "size": [4.02, 0.78, 0.16],
       "material": "walnut"
     }
   ]

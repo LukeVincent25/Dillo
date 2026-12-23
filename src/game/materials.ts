@@ -127,12 +127,12 @@ export function createMaterials(): MaterialKit {
     clearcoat: 0.55,
     clearcoatRoughness: 0.32,
     sheen: 0.28,
-    sheenColor: new THREE.Color(0xd7b07a),
+    sheenColor: new THREE.Color(0xcfc3a6),
     sheenRoughness: 0.42,
     envMapIntensity: 0.85,
   });
   const seam = physical({
-    color: 0x4a2c22,
+    color: 0x241c16,
     roughness: 0.68,
     metalness: 0.02,
     sheen: 0.18,
@@ -143,7 +143,7 @@ export function createMaterials(): MaterialKit {
     map: shell.map,
     roughnessMap: shell.roughnessMap,
     normalMap: shell.normalMap,
-    color: 0xf0e0c4,
+    color: 0xe7dcc4,
     roughness: 1,
     metalness: 0.04,
     clearcoat: 0.62,
@@ -151,7 +151,7 @@ export function createMaterials(): MaterialKit {
     envMapIntensity: 0.9,
   });
   const skin = physical({
-    color: 0xc17a6c,
+    color: 0xd08a7a,
     roughness: 0.52,
     metalness: 0.02,
     sheen: 0.4,
@@ -195,6 +195,7 @@ export function createMaterials(): MaterialKit {
       color: 0x1a120c,
       roughness: 0.82,
       metalness: 0.04,
+      side: THREE.DoubleSide,
       envMapIntensity: 0.2,
     }),
     post: walnut,

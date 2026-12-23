@@ -23,6 +23,7 @@ export type GameHud = StartMenuUi & {
   failTitle: HTMLElement;
   failCopy: HTMLElement;
   card: HTMLElement;
+  scoreValue: HTMLElement;
 };
 
 export type PlayHudState = {
@@ -38,49 +39,44 @@ export function mountGameHud(root: HTMLElement, dev: boolean): GameHud {
     <div class="canvas-host"></div>
     <div class="banner" hidden>
       <div>
-        <span class="kicker">Level</span>
         <strong data-level></strong>
       </div>
       <div>
-        <span class="kicker">Lives</span>
         <strong data-lives-count></strong>
         <div class="life-pips" data-lives aria-hidden="true"></div>
       </div>
       <div data-timer-box>
-        <span class="kicker">Time</span>
         <strong data-timer></strong>
       </div>
     </div>
-    <p class="status-line" data-play-status></p>
-    <div class="fail-layer" data-fail hidden aria-live="assertive">
-      <div class="card result-card">
-        <p class="eyebrow">Life lost</p>
-        <h1 data-fail-title>Failed</h1>
-        <p data-fail-copy></p>
-      </div>
+    <p class="status-line" data-play-status hidden></p>
+    <div class="fail-layer" data-fail hidden aria-hidden="true">
+      <h1 data-fail-title hidden></h1>
+      <p data-fail-copy hidden></p>
     </div>
-    <div class="overlay">
-      <div class="card">
-        <p class="eyebrow" data-eyebrow>Tilt marble</p>
-        <h1 data-title>Dillo</h1>
-        <p data-copy></p>
-        <div class="menu-actions" data-home>
-          <button type="button" data-play>Play</button>
-          <button type="button" class="secondary" data-continue hidden>Continue</button>
-          <button type="button" class="secondary" data-levels>Levels</button>
+    <div class="overlay" hidden>
+      <div class="card start-card">
+        <p class="eyebrow" data-eyebrow hidden></p>
+        <h1 data-title hidden></h1>
+        <p data-copy hidden></p>
+        <div class="menu-actions" data-home hidden>
+          <button type="button" data-play hidden></button>
+          <button type="button" class="secondary" data-continue hidden></button>
+          <button type="button" class="secondary" data-levels hidden></button>
         </div>
         <div class="levels-panel" data-levels-panel hidden>
           <div class="level-list" data-level-list></div>
-          <button type="button" class="secondary" data-levels-back>Back</button>
+          <button type="button" class="secondary" data-levels-back hidden></button>
         </div>
-        <button type="button" data-primary hidden>Start</button>
-        <button type="button" class="secondary" data-menu hidden>Menu</button>
+        <strong class="score-value" data-score hidden></strong>
+        <button type="button" data-primary>Start</button>
+        <button type="button" class="secondary" data-menu hidden></button>
         <form data-form hidden>
-          <label>Name <input data-name maxlength="16" autocomplete="nickname" /></label>
-          <button type="submit">Save score</button>
+          <input data-name maxlength="16" autocomplete="nickname" />
+          <button type="submit" data-save></button>
         </form>
         <ol data-board hidden></ol>
-        <p class="status" data-status></p>
+        <p class="status" data-status hidden></p>
       </div>
     </div>
   `;
@@ -115,6 +111,7 @@ export function mountGameHud(root: HTMLElement, dev: boolean): GameHud {
     failTitle: root.querySelector("[data-fail-title]") as HTMLElement,
     failCopy: root.querySelector("[data-fail-copy]") as HTMLElement,
     card: root.querySelector(".overlay .card") as HTMLElement,
+    scoreValue: root.querySelector("[data-score]") as HTMLElement,
   };
 }
 
@@ -129,7 +126,6 @@ export function renderPlayHud(hud: GameHud, state: PlayHudState): void {
   const lives = Math.max(0, state.lives);
   hud.level.textContent = String(state.levelId);
   hud.livesCount.textContent = String(lives);
-  hud.lives.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} left`);
   hud.lives.replaceChildren();
   for (let i = 0; i < state.maxLives; i += 1) {
     const pip = document.createElement("span");
@@ -139,25 +135,10 @@ export function renderPlayHud(hud: GameHud, state: PlayHudState): void {
   hud.timer.textContent = formatTimer(state.timeLeft);
   hud.timerBox.classList.toggle("urgent", state.timeLeft <= 15 && state.phase === "playing");
   hud.banner.hidden = state.phase === "title" || state.phase === "boot" || state.phase === "levelselect";
-  hud.banner.setAttribute(
-    "aria-label",
-    `Level ${state.levelId}, ${lives} lives, ${formatTimer(state.timeLeft)} left`,
-  );
 }
 
-export function renderFail(
-  hud: GameHud,
-  state: { reason: string; lives: number; levelId: number } | null,
-): void {
-  if (!state) {
-    hud.failLayer.hidden = true;
-    hud.failCopy.textContent = "";
-    return;
-  }
-  const lives = Math.max(0, state.lives);
-  hud.failLayer.hidden = false;
-  hud.failTitle.textContent = "Failed";
-  hud.failCopy.textContent = `${state.reason} ${lives} ${lives === 1 ? "life" : "lives"} left on level ${state.levelId}.`;
+export function renderFail(hud: GameHud, state: { reason: string; lives: number; levelId: number } | null): void {
+  hud.failLayer.hidden = !state;
 }
 
 export function renderWin(
@@ -166,28 +147,53 @@ export function renderWin(
 ): void {
   hud.overlay.hidden = false;
   hud.overlay.dataset.result = "win";
-  hud.eyebrow.textContent = "Win";
-  hud.title.textContent = `Level ${state.levelId} clear`;
-  hud.copy.textContent = `You reached the goal with ${formatTimer(state.timeLeft)} left and ${state.lives} ${state.lives === 1 ? "life" : "lives"} remaining. Score ${state.score}.${state.unlockNote ?? ""}`;
+  hud.eyebrow.hidden = true;
+  hud.title.hidden = true;
+  hud.copy.hidden = true;
+  hud.scoreValue.hidden = false;
+  hud.scoreValue.textContent = String(state.score);
   hud.primary.hidden = false;
-  hud.primary.textContent = state.nextLevel ? "Next level" : "Play again";
-  hud.form.hidden = false;
-  hud.board.hidden = false;
-}
-
-export function renderGameOver(hud: GameHud, state: { levelId: number }): void {
-  hud.overlay.hidden = false;
-  hud.overlay.dataset.result = "gameover";
-  hud.eyebrow.textContent = "Run ended";
-  hud.title.textContent = "Game over";
-  hud.copy.textContent = `Out of lives on level ${state.levelId}.`;
-  hud.primary.hidden = false;
-  hud.primary.textContent = "Try again";
+  hud.primary.textContent = "Start";
   hud.form.hidden = true;
   hud.board.hidden = true;
+}
+
+export function renderGameOver(hud: GameHud, state: { levelId: number; score: number }): void {
+  hud.overlay.hidden = false;
+  hud.overlay.dataset.result = "gameover";
+  hud.eyebrow.hidden = true;
+  hud.title.hidden = true;
+  hud.copy.hidden = true;
+  hud.scoreValue.hidden = false;
+  hud.scoreValue.textContent = String(state.score);
+  hud.primary.hidden = false;
+  hud.primary.textContent = "Start";
+  hud.form.hidden = true;
+  hud.board.hidden = false;
 }
 
 export function hideResultOverlay(hud: GameHud): void {
   hud.overlay.hidden = true;
   delete hud.overlay.dataset.result;
+}
+
+export function renderStartCard(hud: GameHud): void {
+  hud.overlay.hidden = false;
+  delete hud.overlay.dataset.result;
+  hud.eyebrow.hidden = true;
+  hud.title.hidden = true;
+  hud.copy.hidden = true;
+  hud.scoreValue.hidden = true;
+  hud.home.hidden = true;
+  hud.levelsPanel.hidden = true;
+  hud.play.hidden = true;
+  hud.continueBtn.hidden = true;
+  hud.levelsBtn.hidden = true;
+  hud.levelsBack.hidden = true;
+  hud.menuBtn.hidden = true;
+  hud.form.hidden = true;
+  hud.board.hidden = true;
+  hud.status.hidden = true;
+  hud.primary.hidden = false;
+  hud.primary.textContent = "Start";
 }

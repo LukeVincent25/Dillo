@@ -63,10 +63,9 @@ function normalize(raw: Partial<PlayerProgress> | null | undefined): PlayerProgr
     raw?.equippedHat && isHatId(raw.equippedHat) && unlockedHats.includes(raw.equippedHat)
       ? raw.equippedHat
       : null;
-  const lastLevel = Math.max(FIRST_LEVEL, clampLevel(raw?.lastLevel, FIRST_LEVEL));
   return {
     started: Boolean(raw?.started) || highestReached > 0 || highestCleared > 0,
-    lastLevel,
+    lastLevel: FIRST_LEVEL,
     highestReached: Math.max(highestReached, highestCleared),
     highestCleared,
     highestLevelReached,
@@ -129,7 +128,7 @@ export function reachLevel(progress: PlayerProgress, level: number): PlayerProgr
   return normalize({
     ...progress,
     started: true,
-    lastLevel: Math.max(FIRST_LEVEL, clampLevel(level, progress.lastLevel)),
+    lastLevel: FIRST_LEVEL,
     highestReached: reached,
     highestLevelReached,
     unlockedHats,
@@ -152,22 +151,16 @@ export function recordLevelClear(levelId: number): PlayerProgress {
     },
     nextLevel,
   );
-  return saveProgress({ ...unlocked, lastLevel: cleared });
+  return saveProgress({ ...unlocked, lastLevel: FIRST_LEVEL });
 }
 
-export function continueLevelId(progress: PlayerProgress = loadProgress()): number {
-  const unlockedCap = Math.min(LEVEL_SLOT_COUNT, Math.max(FIRST_LEVEL, progress.highestCleared + 1));
-  if (
-    progress.lastLevel >= FIRST_LEVEL &&
-    progress.lastLevel <= unlockedCap &&
-    isLevelInstalled(progress.lastLevel)
-  ) {
-    return progress.lastLevel;
-  }
-  for (let id = unlockedCap; id >= FIRST_LEVEL; id--) {
-    if (isLevelInstalled(id) && isLevelUnlocked(id, progress)) return id;
-  }
+/** A new open always starts at level 1. Hat unlocks still persist. */
+export function openingLevelId(): number {
   return FIRST_LEVEL;
+}
+
+export function continueLevelId(_progress: PlayerProgress = loadProgress()): number {
+  return openingLevelId();
 }
 
 export function equipHat(progress: PlayerProgress, hatId: HatId | null): PlayerProgress {

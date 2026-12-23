@@ -9,6 +9,7 @@ import {
   tightropeRotation,
   type SurfaceKind,
 } from "./physics";
+import { buildMazeBox } from "./mazeBox";
 import type { LevelDefinition, MaterialName, Piece, Vec3 } from "./types";
 
 export type BuiltLevel = {
@@ -17,6 +18,7 @@ export type BuiltLevel = {
   gravityZones: GravityZone[];
   boosts: BoostZone[];
   baseGravity: THREE.Vector3;
+  mazeFloorY: number;
 };
 
 export type SensorTag =
@@ -60,9 +62,10 @@ export function buildLevel(
   }
   addGoal(level, world, group, materials, sensors);
   if (level.tray) addTray(level, world, group, materials);
-  addToyTable(level, group, materials);
+  const maze = buildMazeBox(level, world, materials);
+  group.add(maze.group);
 
-  return { group, sensors, gravityZones, boosts, baseGravity };
+  return { group, sensors, gravityZones, boosts, baseGravity, mazeFloorY: maze.bounds.floorY };
 }
 
 function addPiece(
@@ -319,16 +322,12 @@ function addGoal(
   const goal = level.goal;
   const depth = goal.depth ?? 1.15;
   const [x, surfaceY, z] = goal.position;
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(goal.radius * 0.92, 0.045, 16, 48), materials.tray);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.set(x, surfaceY + 0.02, z);
-  rim.castShadow = true;
-  rim.receiveShadow = true;
-  group.add(rim);
+  const shaftWall = materials.tray.clone();
+  shaftWall.side = THREE.DoubleSide;
 
   const shaft = new THREE.Mesh(
     new THREE.CylinderGeometry(goal.radius * 0.98, goal.radius * 0.9, depth, 36, 1, true),
-    materials.hole,
+    shaftWall,
   );
   shaft.position.set(x, surfaceY - depth / 2, z);
   shaft.receiveShadow = true;
@@ -356,6 +355,23 @@ function addGoal(
     RAPIER.ColliderDesc.cylinder(0.04, goal.radius * 0.9).setFriction(0.8),
     floor,
   );
+
+  // Shaft walls sit just outside the opening so the ball can drop in and stay centered for the blast.
+  const shaftRadius = goal.radius + 0.05;
+  const shaftHeight = Math.max(0.4, depth - 0.04);
+  const shaftY = surfaceY - shaftHeight / 2;
+  for (let i = 0; i < 10; i++) {
+    const angle = (i / 10) * Math.PI * 2;
+    const px = x + Math.cos(angle) * (shaftRadius + 0.05);
+    const pz = z + Math.sin(angle) * (shaftRadius + 0.05);
+    const yaw = Math.PI / 2 - angle;
+    const wall = world.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed()
+        .setTranslation(px, shaftY, pz)
+        .setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }),
+    );
+    world.createCollider(RAPIER.ColliderDesc.cuboid(0.05, shaftHeight / 2, 0.18).setFriction(0.2), wall);
+  }
 
   const collider = world.createCollider(
     RAPIER.ColliderDesc.ball(goal.radius * 0.62)
