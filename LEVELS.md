@@ -50,7 +50,7 @@ The current game boots level 1. A later worker can add a level select that calls
 }
 ```
 
-`tuning.tiltDegrees` is the phone tilt that maps to full input. Lower values make the ball twitchier. `maxSpeed` caps linear speed. Raise difficulty later with longer courses, higher `maxSpeed`, tighter `tiltDegrees`, narrower strips, and smaller jump landings. Level 30 should be extremely hard. Level 1 stays forgiving: a ramp, then one narrow strip.
+`tuning.tiltDegrees` is the phone tilt that maps to full input. Lower values make the ball twitchier. `maxSpeed` caps speed across the course; falling and jump arcs keep their vertical speed. Raise difficulty later with longer courses, higher `maxSpeed`, tighter `tiltDegrees`, narrower strips, and smaller jump landings. Level 30 should be extremely hard. Level 1 stays forgiving: a ramp, then one narrow strip.
 
 Falling below `killY`, touching a `hazard`, or letting `timeLimitSec` reach zero costs one life and resets the ball to `spawn`. At 0 lives the run ends.
 
@@ -78,7 +78,7 @@ A pitched box. Negative `pitchDeg` drops the −Z end when `yawDeg` is 0.
 
 ### `tightrope`
 
-A cylinder laid along its length. Yaw 0 runs along Z.
+A cylinder laid along its length. Yaw 0 runs along Z. The collider is a capsule with the same radius so the ball can roll on and off the ends.
 
 ```json
 { "type": "tightrope", "position": [0, 0, -8], "length": 5, "radius": 0.12, "yawDeg": 0, "material": "steel" }
@@ -86,13 +86,13 @@ A cylinder laid along its length. Yaw 0 runs along Z.
 
 ### `loop`
 
-The loader expands a loop into box segments in the local YZ plane, then applies yaw. `startDeg` 0 is the bottom of the circle. A full loop uses 0 to 360.
+The loader expands a loop into box segments in the local YZ plane, then applies yaw. `startDeg` 0 is the bottom of the circle, and increasing angle climbs toward −Z. A full loop uses 0 to 360. Leave a gap at the bottom for the entry and exit decks, and line those decks up with the lip height `center.y - radius`. The ball rides the inner surface. A loop needs enough speed to crest; raise `maxSpeed` on loop levels. If the bottom gap is wider than the ball and no deck bridges it, the ball falls through.
 
 ```json
-{ "type": "loop", "center": [0, 2.2, -10], "radius": 2.2, "width": 1.4, "thickness": 0.22, "segments": 28, "startDeg": 200, "endDeg": 520, "yawDeg": 0, "material": "steel" }
+{ "type": "loop", "center": [0, 2.2, -10], "radius": 2.2, "width": 1.4, "thickness": 0.22, "segments": 28, "startDeg": 18, "endDeg": 342, "yawDeg": 0, "material": "steel" }
 ```
 
-Leave an entry and exit gap by choosing the angle span, and line the neighboring decks up with the segment ends.
+The bottom of that loop sits at `center.y - radius`. Line the neighboring decks up with that height and with the open gap at the bottom.
 
 ### `boost`
 

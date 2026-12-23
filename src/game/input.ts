@@ -10,6 +10,9 @@ export class TiltInput {
   private gamma0: number | null = null;
   private beta = 0;
   private gamma = 0;
+  private filteredBeta = 0;
+  private filteredGamma = 0;
+  private primedFilter = false;
   private gotGyro = false;
   private devX = 0;
   private devZ = 0;
@@ -73,8 +76,8 @@ export class TiltInput {
     }
     const max = (this.tiltDegrees * Math.PI) / 180;
     const screen = screenAngle();
-    let dBeta = degToRad(this.beta - this.beta0);
-    let dGamma = degToRad(this.gamma - this.gamma0);
+    let dBeta = degToRad(this.filteredBeta - this.beta0);
+    let dGamma = degToRad(this.filteredGamma - this.gamma0);
     if (screen === 90) {
       const swap = dBeta;
       dBeta = -dGamma;
@@ -87,9 +90,10 @@ export class TiltInput {
       dBeta = -dBeta;
       dGamma = -dGamma;
     }
+    const span = Math.sin(max) || 1;
     return {
-      x: clamp(dGamma / max, -1, 1) * this.tiltGain,
-      z: clamp(dBeta / max, -1, 1) * this.tiltGain,
+      x: deadzone(clamp(Math.sin(dGamma) / span, -1, 1), 0.035) * this.tiltGain,
+      z: deadzone(clamp(Math.sin(dBeta) / span, -1, 1), 0.035) * this.tiltGain,
       source: "gyro",
     };
   }
@@ -98,6 +102,14 @@ export class TiltInput {
     if (event.beta === null || event.gamma === null) return;
     this.beta = event.beta;
     this.gamma = event.gamma;
+    if (!this.primedFilter) {
+      this.filteredBeta = event.beta;
+      this.filteredGamma = event.gamma;
+      this.primedFilter = true;
+    } else {
+      this.filteredBeta += (event.beta - this.filteredBeta) * 0.28;
+      this.filteredGamma += (event.gamma - this.filteredGamma) * 0.28;
+    }
     this.gotGyro = true;
     if (this.beta0 === null || this.gamma0 === null) this.calibrate();
   };
@@ -133,6 +145,12 @@ function degToRad(value: number): number {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+function deadzone(value: number, width: number): number {
+  const magnitude = Math.abs(value);
+  if (magnitude <= width) return 0;
+  return Math.sign(value) * ((magnitude - width) / (1 - width));
 }
 
 function screenAngle(): number {

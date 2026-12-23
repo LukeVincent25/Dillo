@@ -5,11 +5,16 @@ import { createArmadillo } from "./armadillo";
 import { TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
+import {
+  BALL_RADIUS,
+  FIXED_DT,
+  applyTiltGravity,
+  capPlanarSpeed,
+  configureWorld,
+  createArmadilloBody,
+} from "./physics";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
-
-const BALL_RADIUS = 0.34;
-const FIXED_DT = 1 / 60;
 
 type Hud = {
   lives: HTMLElement;
@@ -120,24 +125,16 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   scene.add(ground);
 
   const world = new RAPIER.World({ x: 0, y: -(level.tuning?.gravity ?? 18), z: 0 });
-  world.timestep = FIXED_DT;
+  configureWorld(world);
   const built = buildLevel(level, world, materials);
   scene.add(built.group);
   addSupports(scene, materials);
 
-  const ballBody = world.createRigidBody(
-    RAPIER.RigidBodyDesc.dynamic()
-      .setTranslation(level.spawn[0], level.spawn[1], level.spawn[2])
-      .setCcdEnabled(true)
-      .setLinearDamping(0.12)
-      .setAngularDamping(0.18)
-      .setCanSleep(false),
-  );
-  const ballCollider = world.createCollider(
-    RAPIER.ColliderDesc.ball(BALL_RADIUS).setFriction(0.86).setRestitution(0.05).setDensity(1.4),
-    ballBody,
-  );
-  ballCollider.setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS);
+  const { body: ballBody, collider: ballCollider } = createArmadilloBody(world, {
+    x: level.spawn[0],
+    y: level.spawn[1],
+    z: level.spawn[2],
+  });
 
   const armadillo = createArmadillo(BALL_RADIUS, materials);
   scene.add(armadillo);
@@ -333,9 +330,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const stepPhysics = (tiltX: number, tiltZ: number) => {
     const gravity = activeGravity(built, ballBody, level);
     const mag = level.tuning?.gravity ?? 18;
-    world.gravity.x = gravity.x + tiltX * mag * 0.72;
-    world.gravity.y = gravity.y;
-    world.gravity.z = gravity.z + tiltZ * mag * 0.72;
+    applyTiltGravity(world, gravity, tiltX, tiltZ, mag);
 
     world.step(events);
     events.drainCollisionEvents((handleA, handleB, started) => {
@@ -362,13 +357,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       }
     });
 
-    const vel = ballBody.linvel();
-    const speed = Math.hypot(vel.x, vel.y, vel.z);
-    const maxSpeed = level.tuning?.maxSpeed ?? 9;
-    if (speed > maxSpeed) {
-      const scale = maxSpeed / speed;
-      ballBody.setLinvel({ x: vel.x * scale, y: vel.y * scale, z: vel.z * scale }, true);
-    }
+    capPlanarSpeed(ballBody, gravity, level.tuning?.maxSpeed ?? 9);
 
     const pos = ballBody.translation();
     if (pos.y < level.killY) loseLife("Fell off the course.");
