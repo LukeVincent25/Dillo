@@ -1,6 +1,6 @@
 {
   "id": 1,
-  "name": "Sunlit Boardwalk",
+  "name": "Oak Tray",
   "timeLimitSec": 120,
   "lives": 3,
   "spawn": [0, 0.72, 2.35],
@@ -12,17 +12,29 @@
     "maxSpeed": 5.6
   },
   "environment": {
-    "fogDensity": 0.006,
-    "sunIntensity": 2.35
+    "fogDensity": 0.0,
+    "sunIntensity": 1.85
   },
   "camera": {
-    "distance": 5.1,
-    "height": 2.35
+    "distance": 7.8,
+    "height": 4.7
+  },
+  "tray": {
+    "minX": -2.28,
+    "maxX": 2.28,
+    "minZ": -18.82,
+    "maxZ": 4.28,
+    "floorY": -2.28,
+    "rimHeight": 3.38,
+    "thickness": 0.22
   },
   "goal": {
     "type": "goal",
-    "position": [0, -0.28, -16.85],
-    "radius": 0.92
+    "shape": "hole",
+    "position": [0, -0.8, -16.85],
+    "radius": 0.56,
+    "depth": 1.15,
+    "blast": 12
   },
   "pieces": [
     {
@@ -106,8 +118,26 @@
     },
     {
       "type": "box",
-      "position": [0, -0.96, -16.45],
-      "size": [3.7, 0.32, 3.7],
+      "position": [-1.225, -0.96, -16.45],
+      "size": [1.25, 0.32, 3.7],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [1.225, -0.96, -16.45],
+      "size": [1.25, 0.32, 3.7],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [0, -0.96, -15.425],
+      "size": [1.2, 0.32, 1.65],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [0, -0.96, -17.875],
+      "size": [1.2, 0.32, 0.85],
       "material": "oak"
     },
     {

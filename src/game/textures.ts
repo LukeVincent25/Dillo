@@ -27,26 +27,34 @@ export function woodAlbedo(base: string, dark: string, repeat: [number, number])
     (ctx, size) => {
       ctx.fillStyle = base;
       ctx.fillRect(0, 0, size, size);
-      for (let i = 0; i < 46; i++) {
-        const y = (i / 46) * size + Math.sin(i * 1.7) * 3;
-        ctx.strokeStyle = i % 3 === 0 ? dark : "rgba(90, 52, 24, 0.28)";
-        ctx.lineWidth = 1 + (i % 4) * 0.6;
+      const wash = ctx.createLinearGradient(0, 0, size, size);
+      wash.addColorStop(0, "rgba(255, 236, 200, 0.16)");
+      wash.addColorStop(0.5, "rgba(90, 52, 24, 0.05)");
+      wash.addColorStop(1, "rgba(40, 22, 10, 0.12)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 72; i++) {
+        const y = (i / 72) * size + Math.sin(i * 1.3) * 2;
+        ctx.strokeStyle = i % 4 === 0 ? dark : "rgba(92, 58, 28, 0.22)";
+        ctx.globalAlpha = i % 5 === 0 ? 0.55 : 0.28;
+        ctx.lineWidth = 0.8 + (i % 3) * 0.45;
         ctx.beginPath();
-        for (let x = 0; x <= size; x += 8) {
-          const wobble = Math.sin(x * 0.035 + i) * 2.4 + Math.sin(x * 0.01 + i * 0.4) * 4;
+        for (let x = 0; x <= size; x += 6) {
+          const wobble = Math.sin(x * 0.028 + i) * 1.6 + Math.sin(x * 0.009 + i * 0.35) * 3.2;
           if (x === 0) ctx.moveTo(x, y + wobble);
           else ctx.lineTo(x, y + wobble);
         }
         ctx.stroke();
       }
-      for (let i = 0; i < 1800; i++) {
-        ctx.fillStyle = `rgba(40, 22, 10, ${Math.random() * 0.08})`;
-        ctx.fillRect(Math.random() * size, Math.random() * size, 1.4, 1.4);
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = `rgba(60, 34, 16, ${Math.random() * 0.06})`;
+        ctx.fillRect(Math.random() * size, Math.random() * size, 1.2, 2.4);
       }
-      const plank = size / 4;
-      ctx.strokeStyle = "rgba(30, 16, 8, 0.55)";
-      ctx.lineWidth = 3;
-      for (let i = 1; i < 4; i++) {
+      const plank = size / 5;
+      ctx.strokeStyle = "rgba(48, 28, 14, 0.28)";
+      ctx.lineWidth = 1.4;
+      for (let i = 1; i < 5; i++) {
         ctx.beginPath();
         ctx.moveTo(0, i * plank);
         ctx.lineTo(size, i * plank);

@@ -5,7 +5,7 @@ Dillo is a mobile marble game. The player is a rolled-up armadillo. The only pla
 ## Stack
 
 - **Next.js and React** serve the game page and the score API from one app.
-- **Three.js** draws the course with physically based materials, a sky, image-based lighting, and shadows.
+- **Three.js** draws the wooden tray, table, and course with physically based materials, image-based lighting, and shadows.
 - **Rapier** (`@dimforge/rapier3d-compat`) runs the rigid-body simulation, including continuous collision so the ball does not tunnel through the deck.
 - **Postgres** stores scores on the published app. Local development uses PGlite and keeps the same SQL.
 
@@ -47,7 +47,7 @@ npm start
 2. Open the published URL on the phone.
 3. Tap **Start**. On iPhone, allow motion and orientation when asked.
 4. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
-5. Reach the brass goal before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life.
+5. Tilt the phone to roll the armadillo through the wooden tray. Roll into the hole at the end before the two-minute timer ends. The hole blasts the armadillo upward and clears the course. You have 3 lives. Falling onto the tray floor, touching a hazard, or running out of time costs a life.
 
 There are no on-screen arrows, d-pad, joystick, or arrow buttons.
 
@@ -107,6 +107,6 @@ The in-game score is remaining seconds times 10, plus 500 for each life left.
 ## Rules
 
 - Start level 1 from the title card.
-- Clear the ramp and the narrow strip, then roll into the goal.
+- Clear the ramp and the narrow strip, then roll into the hole. The hole blasts the armadillo up.
 - Win, restart, 3 lives, and a 2-minute timer are on the level.
 - At 0 lives the run is over.

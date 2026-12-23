@@ -82,23 +82,24 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   ui.canvasHost.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xc5d5de, level.environment?.fogDensity ?? 0.008);
+  const fogDensity = level.environment?.fogDensity ?? 0;
+  if (fogDensity > 0) scene.fog = new THREE.FogExp2(0xd9cfc2, fogDensity);
 
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 20000);
   const materials = createMaterials();
 
   const sun = new THREE.Vector3();
   sun.setFromSphericalCoords(1, THREE.MathUtils.degToRad(68), THREE.MathUtils.degToRad(148));
-  const skyTexture = createSkyTexture();
+  const skyTexture = createRoomTexture();
   scene.background = skyTexture;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTarget = pmrem.fromEquirectangular(skyTexture);
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.85;
+  scene.environmentIntensity = 0.7;
 
-  const hemi = new THREE.HemisphereLight(0xb9d0e0, 0x5a4630, 0.42);
+  const hemi = new THREE.HemisphereLight(0xfff1dc, 0x6a4a30, 0.55);
   scene.add(hemi);
-  const sunLight = new THREE.DirectionalLight(0xffe2b8, level.environment?.sunIntensity ?? 2.35);
+  const sunLight = new THREE.DirectionalLight(0xffe6c4, level.environment?.sunIntensity ?? 1.85);
   sunLight.position.copy(sun).multiplyScalar(28);
   sunLight.castShadow = true;
   const shadowSize = window.innerWidth < 700 ? 1024 : 2048;
@@ -114,17 +115,12 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(80, 48), materials.ground);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -12;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  addTable(scene, materials, level);
 
   const world = new RAPIER.World({ x: 0, y: -(level.tuning?.gravity ?? 18), z: 0 });
   world.timestep = FIXED_DT;
   const built = buildLevel(level, world, materials);
   scene.add(built.group);
-  addSupports(scene, materials);
 
   const ballBody = world.createRigidBody(
     RAPIER.RigidBodyDesc.dynamic()
@@ -152,6 +148,10 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   let elapsed = 0;
   let invuln = 0;
   let wonScore = 0;
+  let holeEntered = false;
+  let blasting = false;
+  let blastTimer = 0;
+  let winTimer = 0;
   let last = performance.now();
   let accumulator = 0;
   let raf = 0;
@@ -183,7 +183,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       ui.overlay.hidden = false;
       ui.title.textContent = "Dillo";
       ui.copy.textContent =
-        "A rolled armadillo, a wooden course, and your phone. Tilt to roll. There are no on-screen arrows.";
+        "A rolled armadillo in a wooden maze tray. Tilt the phone to roll. There are no on-screen arrows.";
       ui.primary.hidden = false;
       ui.primary.textContent = "Start";
     } else if (phase === "won") {
@@ -213,6 +213,10 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
     for (const boost of built.boosts) boost.armed = true;
     invuln = 0.7;
+    holeEntered = false;
+    blasting = false;
+    blastTimer = 0;
+    winTimer = 0;
   };
 
   const loseLife = (reason: string) => {
@@ -237,7 +241,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   };
 
   const win = () => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || !blasting) return;
     const timeBonus = Math.round(timeLeft * 10);
     wonScore = timeBonus + lives * 500;
     elapsed = level.timeLimitSec - timeLeft;
@@ -346,7 +350,6 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       if (other === null) return;
       const tag = built.sensors.get(other);
       if (!tag) return;
-      if (tag.kind === "goal") win();
       if (tag.kind === "hazard") loseLife("Hit a hazard.");
       if (tag.kind === "boost") {
         const boost = built.boosts.find((item) => item.id === tag.id);
@@ -364,16 +367,43 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       }
     });
 
-    const vel = ballBody.linvel();
-    const speed = Math.hypot(vel.x, vel.y, vel.z);
-    const maxSpeed = level.tuning?.maxSpeed ?? 9;
-    if (speed > maxSpeed) {
-      const scale = maxSpeed / speed;
-      ballBody.setLinvel({ x: vel.x * scale, y: vel.y * scale, z: vel.z * scale }, true);
+    if (!blasting) {
+      const vel = ballBody.linvel();
+      const speed = Math.hypot(vel.x, vel.y, vel.z);
+      const maxSpeed = level.tuning?.maxSpeed ?? 9;
+      if (speed > maxSpeed) {
+        const scale = maxSpeed / speed;
+        ballBody.setLinvel({ x: vel.x * scale, y: vel.y * scale, z: vel.z * scale }, true);
+      }
     }
 
     const pos = ballBody.translation();
-    if (pos.y < level.killY) loseLife("Fell off the course.");
+    const holeDx = pos.x - level.goal.position[0];
+    const holeDz = pos.z - level.goal.position[2];
+    const insideHole = Math.hypot(holeDx, holeDz) < level.goal.radius + 0.1;
+    if (!holeEntered && insideHole && pos.y < level.goal.position[1] - 0.18) enterHole();
+    const trayFloor = level.tray ? level.tray.floorY + 0.52 : level.killY;
+    if (!holeEntered && !insideHole && pos.y < trayFloor) loseLife("Fell off the course.");
+  };
+
+  const enterHole = () => {
+    if (holeEntered || phase !== "playing") return;
+    holeEntered = true;
+    blastTimer = 0.5;
+    winTimer = 1.85;
+    const pos = ballBody.translation();
+    ballBody.setTranslation({ x: level.goal.position[0], y: pos.y, z: level.goal.position[2] }, true);
+    const vel = ballBody.linvel();
+    ballBody.setLinvel({ x: 0, y: Math.min(vel.y, -2.2), z: 0 }, true);
+    ui.playStatus.textContent = "Into the hole.";
+  };
+
+  const launchFromHole = () => {
+    blasting = true;
+    const speed = level.goal.blast ?? 12;
+    ballBody.setLinvel({ x: 0, y: speed, z: 0 }, true);
+    ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    ui.playStatus.textContent = "Blasted up.";
   };
 
   const frame = (now: number) => {
@@ -382,13 +412,21 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     last = now;
     const dt = Math.min(rawDt, 0.25);
     if (phase === "playing" && !paused) {
-      timeLeft -= Math.min(rawDt, 1);
+      if (!holeEntered) timeLeft -= Math.min(rawDt, 1);
+      if (holeEntered) {
+        blastTimer -= rawDt;
+        winTimer -= rawDt;
+        const depth = level.goal.depth ?? 1.15;
+        const droppedIn = ballBody.translation().y < level.goal.position[1] - Math.min(0.62, depth - 0.35);
+        if (!blasting && (droppedIn || blastTimer <= 0)) launchFromHole();
+        if (blasting && winTimer <= 0) win();
+      }
       invuln = Math.max(0, invuln - dt);
       if (timeLeft <= 0) {
         timeLeft = 0;
         loseLife("Time ran out.");
       }
-      const tilt = input.sample();
+      const tilt = holeEntered ? { x: 0, z: 0 } : input.sample();
       accumulator += dt;
       let steps = 0;
       while (accumulator >= FIXED_DT && steps < 15) {
@@ -415,8 +453,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     renderer.render(scene, camera);
   };
 
-  camera.position.set(0, 4.2, 8.5);
-  camera.lookAt(0, 0.4, 0);
+  camera.position.set(2.4, 8.2, 12.8);
+  camera.lookAt(0, -0.8, -3.4);
   setPhase("title");
   raf = requestAnimationFrame(frame);
 
@@ -440,6 +478,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
           score: wonScore,
           position: { x: pos.x, y: pos.y, z: pos.z },
           gyro: input.hasGyro(),
+          holeEntered,
+          blasting,
         };
       },
     };
@@ -459,30 +499,43 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   };
 }
 
-function createSkyTexture(): THREE.CanvasTexture {
+function createRoomTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 512;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D is unavailable.");
   const gradient = ctx.createLinearGradient(0, 0, 0, 512);
-  gradient.addColorStop(0, "#3d7eae");
-  gradient.addColorStop(0.42, "#7eb0d0");
-  gradient.addColorStop(0.62, "#d5e3ea");
-  gradient.addColorStop(1, "#8aa7b4");
+  gradient.addColorStop(0, "#efe4d4");
+  gradient.addColorStop(0.45, "#e2d3c0");
+  gradient.addColorStop(0.7, "#cbb79f");
+  gradient.addColorStop(1, "#8d6844");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 1024, 512);
-  const sun = ctx.createRadialGradient(760, 150, 8, 760, 150, 90);
-  sun.addColorStop(0, "rgba(255, 244, 214, 0.95)");
-  sun.addColorStop(0.25, "rgba(255, 214, 150, 0.35)");
-  sun.addColorStop(1, "rgba(255, 214, 150, 0)");
-  ctx.fillStyle = sun;
-  ctx.fillRect(640, 40, 240, 220);
+  const windowLight = ctx.createRadialGradient(280, 120, 10, 280, 120, 180);
+  windowLight.addColorStop(0, "rgba(255, 248, 230, 0.9)");
+  windowLight.addColorStop(1, "rgba(255, 248, 230, 0)");
+  ctx.fillStyle = windowLight;
+  ctx.fillRect(80, 0, 420, 280);
   const texture = new THREE.CanvasTexture(canvas);
   texture.mapping = THREE.EquirectangularReflectionMapping;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
+}
+
+function addTable(
+  scene: THREE.Scene,
+  materials: ReturnType<typeof createMaterials>,
+  level: LevelDefinition,
+): void {
+  const tray = level.tray;
+  const top = tray ? tray.floorY - tray.thickness : -2.6;
+  const table = new THREE.Mesh(new THREE.BoxGeometry(16, 0.28, 28), materials.table);
+  table.position.set(0, top - 0.14, -7);
+  table.receiveShadow = true;
+  table.castShadow = true;
+  scene.add(table);
 }
 
 function activeGravity(built: BuiltLevel, body: RAPIER.RigidBody, level: LevelDefinition): THREE.Vector3 {
@@ -501,26 +554,6 @@ function activeGravity(built: BuiltLevel, body: RAPIER.RigidBody, level: LevelDe
   }
   void level;
   return built.baseGravity;
-}
-
-function addSupports(scene: THREE.Scene, materials: ReturnType<typeof createMaterials>): void {
-  const spots: [number, number, number][] = [
-    [-1.2, -6, 1.4],
-    [1.2, -6, 1.4],
-    [-1.2, -6.4, -6.2],
-    [1.2, -6.4, -6.2],
-    [-1.3, -6.4, -16.3],
-    [1.3, -6.4, -16.3],
-  ];
-  for (const [x, y, z] of spots) {
-    const post = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.16, 12, 10),
-      new THREE.MeshPhysicalMaterial({ color: 0x4a2e1c, roughness: 0.78, metalness: 0.02 }),
-    );
-    post.position.set(x, y, z);
-    post.castShadow = true;
-    scene.add(post);
-  }
 }
 
 function mountUi(root: HTMLElement, dev: boolean): Hud & { canvasHost: HTMLElement } {

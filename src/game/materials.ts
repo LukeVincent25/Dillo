@@ -8,32 +8,33 @@ export type MaterialKit = {
   seam: THREE.MeshPhysicalMaterial;
   scute: THREE.MeshPhysicalMaterial;
   ground: THREE.MeshStandardMaterial;
+  table: THREE.MeshPhysicalMaterial;
   hazardGlow: THREE.MeshPhysicalMaterial;
   goal: THREE.MeshPhysicalMaterial;
   boost: THREE.MeshPhysicalMaterial;
 };
 
 export function createMaterials(): MaterialKit {
-  const oakMap = woodAlbedo("#8d5a32", "#5a3418", [2.2, 3.4]);
-  const walnutMap = woodAlbedo("#5a3820", "#2c1a10", [1.2, 2.4]);
+  const oakMap = woodAlbedo("#c4a06a", "#8a6234", [1.4, 2.2]);
+  const walnutMap = woodAlbedo("#7a4e2c", "#3e2414", [1.1, 1.8]);
   const rough = woodRoughness();
 
   const oak = new THREE.MeshPhysicalMaterial({
     map: oakMap,
     roughnessMap: rough,
     color: 0xffffff,
-    roughness: 0.7,
+    roughness: 0.38,
     metalness: 0.02,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.62,
+    clearcoat: 0.62,
+    clearcoatRoughness: 0.28,
   });
   const walnut = new THREE.MeshPhysicalMaterial({
     map: walnutMap,
     roughnessMap: rough,
-    roughness: 0.58,
+    roughness: 0.34,
     metalness: 0.03,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.6,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.24,
   });
   const steel = new THREE.MeshPhysicalMaterial({
     color: 0x8d939a,
@@ -119,6 +120,15 @@ export function createMaterials(): MaterialKit {
       color: 0xffffff,
       roughness: 0.95,
       metalness: 0,
+    }),
+    table: new THREE.MeshPhysicalMaterial({
+      map: woodAlbedo("#9a6840", "#5c3820", [3.2, 3.2]),
+      roughnessMap: rough,
+      color: 0xffffff,
+      roughness: 0.42,
+      metalness: 0.02,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.34,
     }),
     hazardGlow: hazard,
     goal: brass,
