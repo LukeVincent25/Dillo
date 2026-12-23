@@ -1,6 +1,14 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import type { MaterialKit } from "./materials";
+import {
+  loopSegmentRotation,
+  loopSurface,
+  surfaceCollider,
+  tightropeCollider,
+  tightropeRotation,
+  type SurfaceKind,
+} from "./physics";
 import type { LevelDefinition, MaterialName, Piece, Vec3 } from "./types";
 
 export type BuiltLevel = {
@@ -68,7 +76,16 @@ function addPiece(
     case "box":
     case "strip":
     case "wall":
-      addBox(world, group, materials, piece.position, piece.size, piece.rotationDeg ?? [0, 0, 0], piece.material ?? defaultMaterial(piece.type));
+      addBox(
+        world,
+        group,
+        materials,
+        piece.position,
+        piece.size,
+        piece.rotationDeg ?? [0, 0, 0],
+        piece.material ?? defaultMaterial(piece.type),
+        piece.type === "box" ? "deck" : piece.type,
+      );
       break;
     case "ramp":
       addBox(
@@ -79,6 +96,7 @@ function addPiece(
         piece.size,
         [piece.pitchDeg, piece.yawDeg ?? 0, 0],
         piece.material ?? "oak",
+        "ramp",
       );
       break;
     case "tightrope":
@@ -135,19 +153,24 @@ function addBox(
   size: Vec3,
   rotationDeg: Vec3,
   material: MaterialName,
+  surface: SurfaceKind = "deck",
+  collide = true,
+  quaternion?: THREE.Quaternion,
 ): void {
   const mesh = boxMesh(size, materials.get(material));
-  const quat = applyTransform(mesh, position, rotationDeg);
+  const quat = quaternion ?? applyTransform(mesh, position, rotationDeg);
+  if (quaternion) {
+    mesh.position.set(...position);
+    mesh.quaternion.copy(quaternion);
+  }
   group.add(mesh);
+  if (!collide) return;
   const body = world.createRigidBody(
     RAPIER.RigidBodyDesc.fixed()
       .setTranslation(position[0], position[1], position[2])
       .setRotation({ x: quat.x, y: quat.y, z: quat.z, w: quat.w }),
   );
-  world.createCollider(
-    RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2).setFriction(0.92).setRestitution(0.02),
-    body,
-  );
+  world.createCollider(surfaceCollider(surface, size), body);
 }
 
 function addTightrope(
@@ -163,7 +186,7 @@ function addTightrope(
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 16), materials.get(material));
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, yawDeg * DEG, 0));
+  const quat = tightropeRotation(yawDeg);
   mesh.position.set(...position);
   mesh.quaternion.copy(quat);
   group.add(mesh);
@@ -172,7 +195,7 @@ function addTightrope(
       .setTranslation(position[0], position[1], position[2])
       .setRotation({ x: quat.x, y: quat.y, z: quat.z, w: quat.w }),
   );
-  world.createCollider(RAPIER.ColliderDesc.cylinder(length / 2, radius).setFriction(0.7), body);
+  world.createCollider(tightropeCollider(length, radius), body);
 }
 
 function addLoop(
@@ -185,31 +208,60 @@ function addLoop(
   const end = (piece.endDeg ?? 360) * DEG;
   const segments = piece.segments ?? 28;
   const thickness = piece.thickness ?? 0.22;
-  const yaw = (piece.yawDeg ?? 0) * DEG;
+  const yawDeg = piece.yawDeg ?? 0;
+  const yaw = yawDeg * DEG;
   const span = end - start;
   for (let i = 0; i < segments; i++) {
     const t0 = start + (span * i) / segments;
     const t1 = start + (span * (i + 1)) / segments;
     const mid = (t0 + t1) / 2;
     const chord = 2 * piece.radius * Math.sin(Math.abs(t1 - t0) / 2);
-    const local = new THREE.Vector3(0, Math.sin(mid) * piece.radius, -Math.cos(mid) * piece.radius);
+    // 0° is the bottom of the loop. Increasing angle climbs toward -Z, then over the top.
+    const local = new THREE.Vector3(0, -Math.cos(mid) * piece.radius, -Math.sin(mid) * piece.radius);
     local.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
     const position: Vec3 = [
       piece.center[0] + local.x,
       piece.center[1] + local.y,
       piece.center[2] + local.z,
     ];
-    const pitch = (-mid * 180) / Math.PI;
     addBox(
       world,
       group,
       materials,
       position,
       [piece.width, thickness, chord * 1.08],
-      [pitch, piece.yawDeg ?? 0, 0],
+      [0, 0, 0],
       piece.material ?? "steel",
+      "loop",
+      false,
+      loopSegmentRotation(mid, yawDeg),
     );
   }
+
+  const surface = loopSurface(
+    piece.radius,
+    piece.width,
+    thickness,
+    piece.startDeg ?? 0,
+    piece.endDeg ?? 360,
+    segments,
+    yawDeg,
+  );
+  const body = world.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(piece.center[0], piece.center[1], piece.center[2]),
+  );
+  world.createCollider(
+    RAPIER.ColliderDesc.trimesh(
+      surface.vertices,
+      surface.indices,
+      RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES | RAPIER.TriMeshFlags.MERGE_DUPLICATE_VERTICES,
+    )
+      .setFriction(0.92)
+      .setRestitution(0)
+      .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Max)
+      .setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Min),
+    body,
+  );
 }
 
 function addHazard(
