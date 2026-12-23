@@ -2,6 +2,7 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { FIRST_LEVEL, getLevel, hasLevel } from "@/levels";
 import { createArmadillo } from "./armadillo";
+import { listScores, saveScore } from "./scoreStore";
 import { GameAudio } from "./audio";
 import { mountHatRack } from "./hatUi";
 import { applyHat, getHat, isHatId, type HatId } from "./hats";
@@ -453,28 +454,22 @@ function run(
     if (submit) submit.disabled = true;
     ui.status.textContent = "Saving…";
     try {
-      const response = await fetch("/api/scores", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        cache: "no-store",
-        body: JSON.stringify({
-          name: ui.name.value,
-          score: wonScore,
-          level: level.id,
-          timeMs: Math.round(elapsed * 1000),
-          lives,
-        }),
+      const saved = await saveScore({
+        name: ui.name.value,
+        score: wonScore,
+        level: level.id,
+        timeMs: Math.round(elapsed * 1000),
+        lives,
       });
-      const payload = await readJson(response);
-      if (!response.ok) {
-        ui.status.textContent = payload.error ?? "Could not save the score.";
+      if (!saved.ok) {
+        ui.status.textContent = saved.error;
         return;
       }
       ui.status.textContent = "Score saved.";
       ui.form.hidden = true;
       await refreshBoard();
     } catch {
-      ui.status.textContent = "Could not reach the score server.";
+      ui.status.textContent = "Could not save the score on this device.";
     } finally {
       savingScore = false;
       if (submit) submit.disabled = false;
@@ -483,16 +478,8 @@ function run(
 
   async function refreshBoard(): Promise<void> {
     try {
-      const response = await fetch(`/api/scores?level=${level.id}`, { cache: "no-store" });
-      const payload = await readJson(response);
+      const scores = await listScores(level.id);
       ui.board.replaceChildren();
-      if (!response.ok) {
-        const item = document.createElement("li");
-        item.textContent = payload.error ?? "Could not load scores.";
-        ui.board.appendChild(item);
-        return;
-      }
-      const scores = Array.isArray(payload.scores) ? payload.scores : [];
       for (const row of scores) {
         const item = document.createElement("li");
         item.textContent = `${row.name} — ${row.score}`;
@@ -725,20 +712,6 @@ function motionDeniedCopy(): string {
   return window.isSecureContext
     ? "Motion access was declined. Allow motion and orientation for this page, then tap Play again."
     : "Open Dillo over HTTPS on the phone, then tap Play and allow motion.";
-}
-
-async function readJson(response: Response): Promise<{
-  error?: string;
-  scores?: { name: string; score: number }[];
-}> {
-  try {
-    return (await response.json()) as {
-      error?: string;
-      scores?: { name: string; score: number }[];
-    };
-  } catch {
-    return {};
-  }
 }
 
 function createRoomTexture(): THREE.CanvasTexture {

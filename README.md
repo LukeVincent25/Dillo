@@ -41,6 +41,8 @@ npm run build
 npm start
 ```
 
+GitHub Pages serves the `gh-pages` branch at [https://lukevincent25.github.io/Dillo/](https://lukevincent25.github.io/Dillo/). Rebuild with `npm run build:pages`, which exports the game under `/Dillo/`, then publish that `out/` directory to `gh-pages`. Source stays on `main`. The static site saves scores in the browser. Set `NEXT_PUBLIC_SCORE_API_BASE` if a shared score server is available.
+
 ## Open on a phone
 
 Phone browsers cannot open this computer's `localhost`. Publish or otherwise serve the app at an **HTTPS** address, then on the phone open that URL in Safari (iPhone) or Chrome (Android).
