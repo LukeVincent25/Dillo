@@ -2,6 +2,7 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { getLevel } from "@/levels";
 import { createArmadillo } from "./armadillo";
+import { GameAudio } from "./audio";
 import { TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
@@ -142,6 +143,14 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
 
   const events = new RAPIER.EventQueue(true);
   const input = new TiltInput(dev, level.tuning?.tiltDegrees ?? 24, level.tuning?.tiltGain ?? 1);
+  const audio = new GameAudio();
+
+  const hearGesture = () => {
+    audio.unlockFromGesture();
+  };
+  window.addEventListener("pointerdown", hearGesture);
+  window.addEventListener("keydown", hearGesture);
+  window.addEventListener("touchstart", hearGesture, { passive: true });
 
   let phase: GamePhase = "title";
   let lives = level.lives;
@@ -216,6 +225,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     if (phase !== "playing" || invuln > 0) return;
     lives -= 1;
     ui.playStatus.textContent = reason;
+    if (reason === "Fell off the course.") audio.playFall();
+    else audio.playImpact(0.85);
+    audio.setRolling(0, false);
     if (lives <= 0) {
       lives = 0;
       setPhase("gameover");
@@ -238,6 +250,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     const timeBonus = Math.round(timeLeft * 10);
     wonScore = timeBonus + lives * 500;
     elapsed = level.timeLimitSec - timeLeft;
+    audio.playWin();
     setPhase("won");
   };
 
@@ -265,11 +278,15 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   };
 
   ui.primary.onclick = () => {
+    audio.unlockFromGesture();
+    audio.playMenu();
     if (phase === "title" || phase === "won" || phase === "gameover") void beginPlay();
   };
 
   ui.form.onsubmit = (event) => {
     event.preventDefault();
+    audio.unlockFromGesture();
+    audio.playMenu();
     void submitScore();
   };
 
@@ -340,7 +357,12 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       const other = handleA === ballCollider.handle ? handleB : handleB === ballCollider.handle ? handleA : null;
       if (other === null) return;
       const tag = built.sensors.get(other);
-      if (!tag) return;
+      if (!tag) {
+        const vel = ballBody.linvel();
+        const speed = Math.hypot(vel.x, vel.y, vel.z);
+        if (speed > 0.7 || Math.abs(vel.y) > 1.15) audio.playImpact(Math.min(1, speed / 4.5));
+        return;
+      }
       if (tag.kind === "goal") win();
       if (tag.kind === "hazard") loseLife("Hit a hazard.");
       if (tag.kind === "boost") {
@@ -355,6 +377,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
             },
             true,
           );
+          audio.playBoost();
         }
       }
     });
@@ -386,6 +409,15 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
         steps++;
       }
       syncHud();
+      const rollingVel = ballBody.linvel();
+      const rollingSpeed = Math.hypot(rollingVel.x, rollingVel.y, rollingVel.z);
+      let grounded = false;
+      world.contactPairsWith(ballCollider, (other) => {
+        if (!other.isSensor()) grounded = true;
+      });
+      audio.setRolling(rollingSpeed, grounded);
+    } else {
+      audio.setRolling(0, false);
     }
 
     const pos = ballBody.translation();
@@ -438,6 +470,10 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     cancelAnimationFrame(raf);
     window.clearTimeout(gyroWatch);
     window.removeEventListener("resize", onResize);
+    window.removeEventListener("pointerdown", hearGesture);
+    window.removeEventListener("keydown", hearGesture);
+    window.removeEventListener("touchstart", hearGesture);
+    audio.dispose();
     input.stop();
     events.free();
     world.free();
