@@ -4,28 +4,22 @@ import { getLevel } from "@/levels";
 import { createArmadillo } from "./armadillo";
 import { TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
+import {
+  hideResultOverlay,
+  mountGameHud,
+  renderFail,
+  renderGameOver,
+  renderPlayHud,
+  renderWin,
+  type GameHud,
+} from "./hud";
 import { createMaterials } from "./materials";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
 
 const BALL_RADIUS = 0.34;
 const FIXED_DT = 1 / 60;
-
-type Hud = {
-  lives: HTMLElement;
-  timer: HTMLElement;
-  level: HTMLElement;
-  banner: HTMLElement;
-  overlay: HTMLElement;
-  title: HTMLElement;
-  copy: HTMLElement;
-  primary: HTMLButtonElement;
-  form: HTMLFormElement;
-  name: HTMLInputElement;
-  board: HTMLOListElement;
-  status: HTMLElement;
-  playStatus: HTMLElement;
-};
+const FAIL_HOLD_MS = 1600;
 
 type TestApi = {
   ready: boolean;
@@ -33,6 +27,8 @@ type TestApi = {
   setTilt: (x: number, z: number) => void;
   setTimeLeft: (seconds: number) => void;
   setPaused: (paused: boolean) => void;
+  loseLife: (reason?: string) => void;
+  winNow: () => void;
   state: () => Record<string, unknown>;
 };
 
@@ -44,7 +40,7 @@ declare global {
 
 export function startGame(root: HTMLElement): () => void {
   const dev = new URLSearchParams(window.location.search).get("dev") === "1";
-  const ui = mountUi(root, dev);
+  const ui = mountGameHud(root, dev);
   let disposed = false;
   let cleanup = () => {};
 
@@ -67,7 +63,7 @@ export function startGame(root: HTMLElement): () => void {
   };
 }
 
-function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
+function run(ui: GameHud, dev: boolean): () => void {
   const level = getLevel(1);
   validateLevel(level);
 
@@ -152,6 +148,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   let elapsed = 0;
   let invuln = 0;
   let wonScore = 0;
+  let failReason = "";
+  let failTimer = 0;
   let last = performance.now();
   let accumulator = 0;
   let raf = 0;
@@ -166,43 +164,36 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   };
 
   const syncHud = () => {
-    ui.lives.textContent = "● ".repeat(lives).trim() || "—";
-    const whole = Math.max(0, Math.ceil(timeLeft));
-    const m = Math.floor(whole / 60);
-    const s = String(whole % 60).padStart(2, "0");
-    ui.timer.textContent = `${m}:${s}`;
-    ui.level.textContent = level.name;
-    ui.banner.hidden = phase === "title" || phase === "boot";
+    renderPlayHud(ui, {
+      phase,
+      levelId: level.id,
+      lives,
+      maxLives: level.lives,
+      timeLeft,
+    });
   };
 
   const syncOverlay = () => {
     ui.form.hidden = true;
     ui.board.hidden = true;
     ui.status.textContent = "";
+    renderFail(ui, phase === "respawning" ? { reason: failReason, lives, levelId: level.id } : null);
     if (phase === "title") {
       ui.overlay.hidden = false;
+      delete ui.overlay.dataset.result;
+      ui.eyebrow.textContent = "Tilt marble";
       ui.title.textContent = "Dillo";
       ui.copy.textContent =
         "A rolled armadillo, a wooden course, and your phone. Tilt to roll. There are no on-screen arrows.";
       ui.primary.hidden = false;
       ui.primary.textContent = "Start";
     } else if (phase === "won") {
-      ui.overlay.hidden = false;
-      ui.title.textContent = "Course clear";
-      ui.copy.textContent = `Score ${wonScore}. ${lives} ${lives === 1 ? "life" : "lives"} left.`;
-      ui.primary.hidden = false;
-      ui.primary.textContent = "Play again";
-      ui.form.hidden = false;
-      ui.board.hidden = false;
+      renderWin(ui, { levelId: level.id, score: wonScore, lives, timeLeft });
       void refreshBoard();
     } else if (phase === "gameover") {
-      ui.overlay.hidden = false;
-      ui.title.textContent = "Game over";
-      ui.copy.textContent = "The armadillo is out of lives.";
-      ui.primary.hidden = false;
-      ui.primary.textContent = "Try again";
+      renderGameOver(ui, { levelId: level.id });
     } else {
-      ui.overlay.hidden = true;
+      hideResultOverlay(ui);
     }
     syncHud();
   };
@@ -218,22 +209,25 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const loseLife = (reason: string) => {
     if (phase !== "playing" || invuln > 0) return;
     lives -= 1;
-    ui.playStatus.textContent = reason;
+    failReason = reason;
+    ui.playStatus.textContent = "";
     if (lives <= 0) {
       lives = 0;
       setPhase("gameover");
       return;
     }
     phase = "respawning";
-    syncHud();
-    window.setTimeout(() => {
+    syncOverlay();
+    window.clearTimeout(failTimer);
+    failTimer = window.setTimeout(() => {
       if (phase !== "respawning") return;
       timeLeft = level.timeLimitSec;
       resetBall();
       phase = "playing";
+      failReason = "";
       ui.playStatus.textContent = "";
-      syncHud();
-    }, 650);
+      syncOverlay();
+    }, FAIL_HOLD_MS);
   };
 
   const win = () => {
@@ -255,8 +249,11 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     lives = level.lives;
     timeLeft = level.timeLimitSec;
     resetBall();
+    failReason = "";
+    ui.playStatus.textContent = "";
     setPhase("playing");
     window.clearTimeout(gyroWatch);
+    window.clearTimeout(failTimer);
     if (!dev) {
       gyroWatch = window.setTimeout(() => {
         if (phase === "playing" && !input.hasGyro()) {
@@ -427,6 +424,13 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       setTilt: (x, z) => input.setDevTilt(x, z),
       setTimeLeft: (seconds: number) => {
         timeLeft = seconds;
+        syncHud();
+      },
+      loseLife: (reason = "Fell off the course.") => {
+        loseLife(reason);
+      },
+      winNow: () => {
+        win();
       },
       setPaused: (next: boolean) => {
         paused = next;
@@ -437,7 +441,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
           phase,
           lives,
           timeLeft,
+          level: level.id,
           score: wonScore,
+          failReason,
           position: { x: pos.x, y: pos.y, z: pos.z },
           gyro: input.hasGyro(),
         };
@@ -448,6 +454,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   return () => {
     cancelAnimationFrame(raf);
     window.clearTimeout(gyroWatch);
+    window.clearTimeout(failTimer);
     window.removeEventListener("resize", onResize);
     input.stop();
     events.free();
@@ -523,46 +530,3 @@ function addSupports(scene: THREE.Scene, materials: ReturnType<typeof createMate
   }
 }
 
-function mountUi(root: HTMLElement, dev: boolean): Hud & { canvasHost: HTMLElement } {
-  root.innerHTML = `
-    <div class="canvas-host"></div>
-    <div class="banner" hidden>
-      <div><span class="kicker">Level</span><strong data-level></strong></div>
-      <div><span class="kicker">Lives</span><strong data-lives></strong></div>
-      <div><span class="kicker">Time</span><strong data-timer></strong></div>
-    </div>
-    <p class="status-line" data-play-status></p>
-    <div class="overlay">
-      <div class="card">
-        <p class="eyebrow">Tilt marble</p>
-        <h1 data-title>Dillo</h1>
-        <p data-copy></p>
-        <button type="button" data-primary>Start</button>
-        <form data-form hidden>
-          <label>Name <input data-name maxlength="16" autocomplete="nickname" /></label>
-          <button type="submit">Save score</button>
-        </form>
-        <ol data-board hidden></ol>
-        <p class="status" data-status></p>
-      </div>
-    </div>
-  `;
-  if (dev) root.dataset.dev = "1";
-  const canvasHost = root.querySelector(".canvas-host") as HTMLElement;
-  return {
-    canvasHost,
-    lives: root.querySelector("[data-lives]") as HTMLElement,
-    timer: root.querySelector("[data-timer]") as HTMLElement,
-    level: root.querySelector("[data-level]") as HTMLElement,
-    banner: root.querySelector(".banner") as HTMLElement,
-    overlay: root.querySelector(".overlay") as HTMLElement,
-    title: root.querySelector("[data-title]") as HTMLElement,
-    copy: root.querySelector("[data-copy]") as HTMLElement,
-    primary: root.querySelector("[data-primary]") as HTMLButtonElement,
-    form: root.querySelector("[data-form]") as HTMLFormElement,
-    name: root.querySelector("[data-name]") as HTMLInputElement,
-    board: root.querySelector("[data-board]") as HTMLOListElement,
-    status: root.querySelector("[data-status]") as HTMLElement,
-    playStatus: root.querySelector("[data-play-status]") as HTMLElement,
-  };
-}
