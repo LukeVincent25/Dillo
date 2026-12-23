@@ -1,0 +1,435 @@
+{
+  "id": 4,
+  "name": "Mill Race",
+  "timeLimitSec": 120,
+  "lives": 3,
+  "spawn": [
+    0,
+    0.72,
+    2.55
+  ],
+  "killY": -6.98,
+  "tuning": {
+    "gravity": 16.429,
+    "tiltDegrees": 24.457,
+    "tiltGain": 0.949,
+    "maxSpeed": 6.407
+  },
+  "environment": {
+    "fogDensity": 0.007,
+    "sunIntensity": 2.15
+  },
+  "camera": {
+    "distance": 5.32,
+    "height": 2.46
+  },
+  "goal": {
+    "type": "goal",
+    "position": [
+      0,
+      -0.22,
+      -21.26
+    ],
+    "radius": 0.74
+  },
+  "pieces": [
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.15,
+        1.8
+      ],
+      "size": [
+        3.4,
+        0.3,
+        3.8
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.78,
+        0.19,
+        1.8
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.8
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.78,
+        0.19,
+        1.8
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.8
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        0.19,
+        3.78
+      ],
+      "size": [
+        3.72,
+        0.46,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "ramp",
+      "position": [
+        0,
+        -0.95,
+        -3.66
+      ],
+      "size": [
+        3.2,
+        0.3,
+        7.634
+      ],
+      "pitchDeg": -12.395,
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.68,
+        -0.63,
+        -3.66
+      ],
+      "size": [
+        0.16,
+        0.42,
+        7.534
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        -12.395,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.68,
+        -0.63,
+        -3.66
+      ],
+      "size": [
+        0.16,
+        0.42,
+        7.534
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        -12.395,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.75,
+        -8.12
+      ],
+      "size": [
+        2.8,
+        0.3,
+        2.4
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.75,
+        -10.04
+      ],
+      "size": [
+        2.68,
+        0.3,
+        2.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        0,
+        -1.75,
+        -14.02
+      ],
+      "size": [
+        1.28,
+        0.3,
+        6.4
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "hazard",
+      "position": [
+        -1.45,
+        -1.32,
+        -14.02
+      ],
+      "radius": 0.36
+    },
+    {
+      "type": "hazard",
+      "position": [
+        1.45,
+        -1.32,
+        -14.02
+      ],
+      "radius": 0.36
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.75,
+        -18.14
+      ],
+      "size": [
+        3,
+        0.3,
+        2.6
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.58,
+        -1.41,
+        -18.14
+      ],
+      "size": [
+        0.16,
+        0.46,
+        2.6
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.58,
+        -1.41,
+        -18.14
+      ],
+      "size": [
+        0.16,
+        0.46,
+        2.6
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.275,
+        -1.75,
+        -21.26
+      ],
+      "size": [
+        0.85,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        1.275,
+        -1.75,
+        -21.26
+      ],
+      "size": [
+        0.85,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.75,
+        -19.697
+      ],
+      "size": [
+        1.7,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.75,
+        -22.822
+      ],
+      "size": [
+        1.7,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -2.53,
+        -21.26
+      ],
+      "size": [
+        1.8,
+        0.3,
+        2.15
+      ],
+      "material": "stone"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -0.91,
+        -2.03,
+        -21.26
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.91,
+        -2.03,
+        -21.26
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -2.03,
+        -22.345
+      ],
+      "size": [
+        1.7,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -2.03,
+        -20.175
+      ],
+      "size": [
+        1.7,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "boost",
+      "position": [
+        0,
+        -2.3,
+        -21.26
+      ],
+      "size": [
+        1.394,
+        0.1,
+        1.681
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "strength": 5.2
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.78,
+        -1.41,
+        -21.26
+      ],
+      "size": [
+        0.16,
+        0.46,
+        4.2
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.78,
+        -1.41,
+        -21.26
+      ],
+      "size": [
+        0.16,
+        0.46,
+        4.2
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -1.41,
+        -23.44
+      ],
+      "size": [
+        3.72,
+        0.46,
+        0.16
+      ],
+      "material": "walnut"
+    }
+  ]
+}

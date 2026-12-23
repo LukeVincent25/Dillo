@@ -23,7 +23,7 @@ migrations/              Score table
 LEVELS.md                Level format and free slots
 ```
 
-Level 1 is `src/levels/level-01.json`. Slots 2–30 are free. See [LEVELS.md](LEVELS.md).
+Levels 1–30 are in `src/levels/`. See [LEVELS.md](LEVELS.md).
 
 ## Run on a computer
 
@@ -47,7 +47,7 @@ npm start
 2. Open the published URL on the phone.
 3. Tap **Start**. On iPhone, allow motion and orientation when asked.
 4. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
-5. Reach the brass goal before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life.
+5. Reach the goal before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life. On levels 2–30 the finish is a hole that throws the armadillo back up.
 
 There are no on-screen arrows, d-pad, joystick, or arrow buttons.
 

@@ -1,0 +1,378 @@
+{
+  "id": 10,
+  "name": "Step Falls",
+  "timeLimitSec": 120,
+  "lives": 3,
+  "spawn": [
+    0,
+    0.72,
+    2.55
+  ],
+  "killY": -6.9,
+  "tuning": {
+    "gravity": 17.114,
+    "tiltDegrees": 22.229,
+    "tiltGain": 0.974,
+    "maxSpeed": 7.329
+  },
+  "environment": {
+    "fogDensity": 0.014,
+    "sunIntensity": 2.15
+  },
+  "camera": {
+    "distance": 5.5,
+    "height": 2.55
+  },
+  "goal": {
+    "type": "goal",
+    "position": [
+      0,
+      -0.14,
+      -13.5
+    ],
+    "radius": 0.74
+  },
+  "pieces": [
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.15,
+        1.9
+      ],
+      "size": [
+        3.2,
+        0.3,
+        3.6
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.68,
+        0.19,
+        1.9
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.6
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.68,
+        0.19,
+        1.9
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.6
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        0.19,
+        3.78
+      ],
+      "size": [
+        3.52,
+        0.46,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.55,
+        -0.53,
+        -1.215
+      ],
+      "size": [
+        2.15,
+        0.3,
+        2.15
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.91,
+        -3.605
+      ],
+      "size": [
+        2.15,
+        0.3,
+        2.15
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.55,
+        -1.29,
+        -5.995
+      ],
+      "size": [
+        2.15,
+        0.3,
+        2.15
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.67,
+        -8.385
+      ],
+      "size": [
+        2.15,
+        0.3,
+        2.15
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.67,
+        -10.38
+      ],
+      "size": [
+        3,
+        0.3,
+        2.6
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.58,
+        -1.33,
+        -10.38
+      ],
+      "size": [
+        0.16,
+        0.46,
+        2.6
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.58,
+        -1.33,
+        -10.38
+      ],
+      "size": [
+        0.16,
+        0.46,
+        2.6
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.212,
+        -1.67,
+        -13.5
+      ],
+      "size": [
+        0.875,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        1.213,
+        -1.67,
+        -13.5
+      ],
+      "size": [
+        0.875,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.67,
+        -11.937
+      ],
+      "size": [
+        1.55,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.67,
+        -15.062
+      ],
+      "size": [
+        1.55,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -2.45,
+        -13.5
+      ],
+      "size": [
+        1.65,
+        0.3,
+        2.15
+      ],
+      "material": "stone"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -0.835,
+        -1.95,
+        -13.5
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.835,
+        -1.95,
+        -13.5
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -1.95,
+        -14.585
+      ],
+      "size": [
+        1.55,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -1.95,
+        -12.415
+      ],
+      "size": [
+        1.55,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "boost",
+      "position": [
+        0,
+        -2.22,
+        -13.5
+      ],
+      "size": [
+        1.271,
+        0.1,
+        1.681
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "strength": 5.2
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.73,
+        -1.33,
+        -13.5
+      ],
+      "size": [
+        0.16,
+        0.46,
+        4.2
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.73,
+        -1.33,
+        -13.5
+      ],
+      "size": [
+        0.16,
+        0.46,
+        4.2
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -1.33,
+        -15.68
+      ],
+      "size": [
+        3.62,
+        0.46,
+        0.16
+      ],
+      "material": "walnut"
+    }
+  ]
+}

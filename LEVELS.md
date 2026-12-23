@@ -7,7 +7,35 @@ Dillo loads courses from data. The engine in `src/game/` builds physics and mesh
 | Slot | Status | File |
 | --- | --- | --- |
 | 1 | Built: Sunlit Boardwalk | `src/levels/level-01.json` |
-| 2–30 | Free | add `src/levels/level-XX.json` and register it |
+| 2 | Built: Copper Switchback | `src/levels/level-02.json` |
+| 3 | Built: Harbor Gaps | `src/levels/level-03.json` |
+| 4 | Built: Mill Race | `src/levels/level-04.json` |
+| 5 | Built: Twin Piers | `src/levels/level-05.json` |
+| 6 | Built: Rope Walk | `src/levels/level-06.json` |
+| 7 | Built: Launch Shed | `src/levels/level-07.json` |
+| 8 | Built: Brass Bend | `src/levels/level-08.json` |
+| 9 | Built: Loop Drop | `src/levels/level-09.json` |
+| 10 | Built: Step Falls | `src/levels/level-10.json` |
+| 11 | Built: Needle Bridge | `src/levels/level-11.json` |
+| 12 | Built: Counterweight | `src/levels/level-12.json` |
+| 13 | Built: Crosswind | `src/levels/level-13.json` |
+| 14 | Built: Switchback Tower | `src/levels/level-14.json` |
+| 15 | Built: Twin Lines | `src/levels/level-15.json` |
+| 16 | Built: Gap Relay | `src/levels/level-16.json` |
+| 17 | Built: Inside Turn | `src/levels/level-17.json` |
+| 18 | Built: Narrow S | `src/levels/level-18.json` |
+| 19 | Built: Sky Ladder | `src/levels/level-19.json` |
+| 20 | Built: Hazard Weave | `src/levels/level-20.json` |
+| 21 | Built: Corkscrew Ring | `src/levels/level-21.json` |
+| 22 | Built: Ceiling Gaps | `src/levels/level-22.json` |
+| 23 | Built: Razor Walk | `src/levels/level-23.json` |
+| 24 | Built: Triple Drop | `src/levels/level-24.json` |
+| 25 | Built: Mirror Chamber | `src/levels/level-25.json` |
+| 26 | Built: Corner Rush | `src/levels/level-26.json` |
+| 27 | Built: Broken Viaduct | `src/levels/level-27.json` |
+| 28 | Built: Line and Ring | `src/levels/level-28.json` |
+| 29 | Built: Last Light | `src/levels/level-29.json` |
+| 30 | Built: The Long Night | `src/levels/level-30.json` |
 
 `LEVEL_SLOT_COUNT` is 30. The score API accepts levels 1 through 30.
 
@@ -125,6 +153,8 @@ Also set the level `goal` field. The loader builds the finish trigger from that 
 ```json
 { "type": "goal", "position": [0, -0.2, -14], "radius": 0.9 }
 ```
+
+Levels 2–30 finish in a hole cut into the last deck. The hole floor has an upward `boost`. The `goal` trigger sits above that hole, so the run clears after the armadillo drops in and the boost throws it back up. The current foundation loader still draws the brass ring from the `goal` field and ends the run when the ball touches that trigger.
 
 ## Jumps
 

@@ -1,0 +1,369 @@
+{
+  "id": 27,
+  "name": "Broken Viaduct",
+  "timeLimitSec": 120,
+  "lives": 3,
+  "spawn": [
+    0,
+    0.72,
+    2.55
+  ],
+  "killY": -6.68,
+  "tuning": {
+    "gravity": 19.057,
+    "tiltDegrees": 15.914,
+    "tiltGain": 1.047,
+    "maxSpeed": 9.939
+  },
+  "environment": {
+    "fogDensity": 0.006,
+    "sunIntensity": 2.51
+  },
+  "camera": {
+    "distance": 6.01,
+    "height": 2.805
+  },
+  "goal": {
+    "type": "goal",
+    "position": [
+      0,
+      0.08,
+      -22.92
+    ],
+    "radius": 0.74
+  },
+  "pieces": [
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.15,
+        2
+      ],
+      "size": [
+        3,
+        0.3,
+        3.4
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.58,
+        0.19,
+        2
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.4
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.58,
+        0.19,
+        2
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.4
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        0.19,
+        3.78
+      ],
+      "size": [
+        3.32,
+        0.46,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "ramp",
+      "position": [
+        0,
+        -0.5,
+        -1.36
+      ],
+      "size": [
+        2.5,
+        0.3,
+        3.73
+      ],
+      "pitchDeg": -11.373,
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.85,
+        -3.42
+      ],
+      "size": [
+        2.2,
+        0.3,
+        1.4
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "tightrope",
+      "position": [
+        0,
+        -0.82,
+        -5.74
+      ],
+      "length": 3.8,
+      "radius": 0.12,
+      "material": "steel"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.85,
+        -8.16
+      ],
+      "size": [
+        2.1,
+        0.3,
+        1.8
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "boost",
+      "position": [
+        0,
+        -0.64,
+        -8.44
+      ],
+      "size": [
+        1.5,
+        0.08,
+        1.15
+      ],
+      "direction": [
+        0,
+        0.48,
+        -1
+      ],
+      "strength": 5.5
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.95,
+        -12.08
+      ],
+      "size": [
+        2,
+        0.3,
+        2
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "ramp",
+      "position": [
+        0,
+        -0.35,
+        -14.34
+      ],
+      "size": [
+        2.2,
+        0.3,
+        3.116
+      ],
+      "pitchDeg": 24.121,
+      "material": "oak"
+    },
+    {
+      "type": "loop",
+      "center": [
+        0,
+        0.52,
+        -17.73
+      ],
+      "radius": 1.9,
+      "width": 1.65,
+      "thickness": 0.26,
+      "segments": 22,
+      "startDeg": 180,
+      "endDeg": 276,
+      "material": "steel"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.45,
+        -19.4
+      ],
+      "size": [
+        2.2,
+        0.3,
+        3.4
+      ],
+      "material": "stone"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.055,
+        -1.45,
+        -22.92
+      ],
+      "size": [
+        0.79,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        1.055,
+        -1.45,
+        -22.92
+      ],
+      "size": [
+        0.79,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.45,
+        -21.357
+      ],
+      "size": [
+        1.32,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -1.45,
+        -24.482
+      ],
+      "size": [
+        1.32,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -2.23,
+        -22.92
+      ],
+      "size": [
+        1.42,
+        0.3,
+        2.15
+      ],
+      "material": "stone"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -0.72,
+        -1.73,
+        -22.92
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.72,
+        -1.73,
+        -22.92
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -1.73,
+        -24.005
+      ],
+      "size": [
+        1.32,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -1.73,
+        -21.835
+      ],
+      "size": [
+        1.32,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "boost",
+      "position": [
+        0,
+        -2,
+        -22.92
+      ],
+      "size": [
+        1.082,
+        0.1,
+        1.681
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "strength": 5.2
+    }
+  ]
+}

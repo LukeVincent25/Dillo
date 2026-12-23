@@ -1,0 +1,369 @@
+{
+  "id": 8,
+  "name": "Brass Bend",
+  "timeLimitSec": 120,
+  "lives": 3,
+  "spawn": [
+    0,
+    0.72,
+    2.55
+  ],
+  "killY": -5.38,
+  "tuning": {
+    "gravity": 16.886,
+    "tiltDegrees": 22.971,
+    "tiltGain": 0.966,
+    "maxSpeed": 7.021
+  },
+  "environment": {
+    "fogDensity": 0.008,
+    "sunIntensity": 2.15
+  },
+  "camera": {
+    "distance": 5.44,
+    "height": 2.52
+  },
+  "goal": {
+    "type": "goal",
+    "position": [
+      0.1,
+      1.38,
+      -13.8
+    ],
+    "radius": 0.74
+  },
+  "pieces": [
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.15,
+        1.8
+      ],
+      "size": [
+        3.3,
+        0.3,
+        3.8
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.73,
+        0.19,
+        1.8
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.8
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.73,
+        0.19,
+        1.8
+      ],
+      "size": [
+        0.16,
+        0.46,
+        3.8
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        0.19,
+        3.78
+      ],
+      "size": [
+        3.62,
+        0.46,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.15,
+        -0.92
+      ],
+      "size": [
+        3,
+        0.3,
+        2.4
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.58,
+        0.19,
+        -0.92
+      ],
+      "size": [
+        0.16,
+        0.46,
+        2.4
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.58,
+        0.19,
+        -0.92
+      ],
+      "size": [
+        0.16,
+        0.46,
+        2.4
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.7,
+        -0.15,
+        -4.42
+      ],
+      "size": [
+        2.4,
+        0.3,
+        4.4
+      ],
+      "material": "brass",
+      "rotationDeg": [
+        0,
+        -28,
+        8
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        1.7,
+        -0.15,
+        -7.84
+      ],
+      "size": [
+        2.6,
+        0.3,
+        3
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.9,
+        -0.15,
+        -10.48
+      ],
+      "size": [
+        4.4,
+        0.3,
+        3
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.112,
+        -0.15,
+        -13.8
+      ],
+      "size": [
+        0.875,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        1.312,
+        -0.15,
+        -13.8
+      ],
+      "size": [
+        0.875,
+        0.3,
+        4.2
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.1,
+        -0.15,
+        -12.237
+      ],
+      "size": [
+        1.55,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.1,
+        -0.15,
+        -15.362
+      ],
+      "size": [
+        1.55,
+        0.3,
+        1.075
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.1,
+        -0.93,
+        -13.8
+      ],
+      "size": [
+        1.65,
+        0.3,
+        2.15
+      ],
+      "material": "stone"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -0.735,
+        -0.43,
+        -13.8
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.935,
+        -0.43,
+        -13.8
+      ],
+      "size": [
+        0.12,
+        0.78,
+        2.05
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.1,
+        -0.43,
+        -14.885
+      ],
+      "size": [
+        1.55,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.1,
+        -0.43,
+        -12.715
+      ],
+      "size": [
+        1.55,
+        0.78,
+        0.12
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "boost",
+      "position": [
+        0.1,
+        -0.7,
+        -13.8
+      ],
+      "size": [
+        1.271,
+        0.1,
+        1.681
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "strength": 5.2
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.63,
+        0.19,
+        -13.8
+      ],
+      "size": [
+        0.16,
+        0.46,
+        4.2
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.83,
+        0.19,
+        -13.8
+      ],
+      "size": [
+        0.16,
+        0.46,
+        4.2
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.1,
+        0.19,
+        -15.98
+      ],
+      "size": [
+        3.62,
+        0.46,
+        0.16
+      ],
+      "material": "walnut"
+    }
+  ]
+}
