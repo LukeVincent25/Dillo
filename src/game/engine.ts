@@ -327,6 +327,13 @@ function run(
     winTimer = 0;
     advancing = false;
     blastPeak = Number.NEGATIVE_INFINITY;
+    placeChaseCamera(camPos, look, level, readViewportSize(), {
+      x: level.spawn[0],
+      y: level.spawn[1],
+      z: level.spawn[2],
+    });
+    camera.position.copy(camPos);
+    camera.lookAt(look);
   };
 
   const loseLife = (reason: string) => {
@@ -676,11 +683,9 @@ function run(
     armadillo.position.set(pos.x, pos.y, pos.z);
     armadillo.quaternion.set(rot.x, rot.y, rot.z, rot.w);
 
-    const chase = chaseCamera(level, readViewportSize());
-    camPos.set(pos.x * 0.35, pos.y + chase.height, pos.z + chase.distance);
+    placeChaseCamera(camPos, look, level, readViewportSize(), pos);
     const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.pow(0.0008, dt);
     camera.position.lerp(camPos, follow);
-    look.set(pos.x, pos.y + 0.05, pos.z - 2.8);
     camera.lookAt(look);
     sunLight.position.set(pos.x + sunOffset.x, pos.y + sunOffset.y, pos.z + sunOffset.z);
     sunLight.target.position.set(pos.x, pos.y, pos.z);
@@ -688,13 +693,13 @@ function run(
     renderer.render(scene, camera);
   };
 
-  const bootChase = chaseCamera(level, bootView);
-  camera.position.set(
-    level.spawn[0] * 0.35,
-    level.spawn[1] + bootChase.height,
-    level.spawn[2] + bootChase.distance,
-  );
-  camera.lookAt(level.spawn[0], level.spawn[1] + 0.05, level.spawn[2] - 2.8);
+  placeChaseCamera(camPos, look, level, bootView, {
+    x: level.spawn[0],
+    y: level.spawn[1],
+    z: level.spawn[2],
+  });
+  camera.position.copy(camPos);
+  camera.lookAt(look);
   if (options.autoStart) void beginPlay(true);
   else setPhase("title");
   raf = requestAnimationFrame(frame);
@@ -807,6 +812,61 @@ function chaseCamera(
     distance: (level.camera?.distance ?? 5.1) + (portrait ? 2.2 : 0.5),
     height: (level.camera?.height ?? 2.35) + (portrait ? 5.2 : 0.8),
   };
+}
+
+function placeChaseCamera(
+  camPos: THREE.Vector3,
+  look: THREE.Vector3,
+  level: LevelDefinition,
+  view: { width: number; height: number },
+  pos: { x: number; y: number; z: number },
+): void {
+  const chase = chaseCamera(level, view);
+  const distance = clearChaseDistance(level, pos, chase.distance);
+  camPos.set(pos.x * 0.35, pos.y + chase.height, pos.z + distance);
+
+  const fromStart = Math.hypot(pos.x - level.spawn[0], pos.z - level.spawn[2]);
+  const startBlend = Math.max(0, 1 - fromStart / 1.6);
+  look.set(pos.x, pos.y + 0.05 + startBlend * 0.28, pos.z - (2.8 - startBlend * 0.55));
+}
+
+function clearChaseDistance(
+  level: LevelDefinition,
+  pos: { x: number; y: number; z: number },
+  desiredDistance: number,
+): number {
+  const desiredCamZ = pos.z + desiredDistance;
+  let camZ = desiredCamZ;
+  const considerBack = (frontZ: number, top: number, minX: number, maxX: number, minTop = 0.95) => {
+    if (top < minTop) return;
+    if (pos.x < minX - 0.35 || pos.x > maxX + 0.35) return;
+    if (frontZ <= pos.z + 0.5 || frontZ >= desiredCamZ) return;
+    camZ = Math.min(camZ, frontZ - 0.3);
+  };
+
+  if (level.tray) {
+    considerBack(
+      level.tray.maxZ,
+      level.tray.floorY + level.tray.rimHeight,
+      level.tray.minX,
+      level.tray.maxX,
+      Number.NEGATIVE_INFINITY,
+    );
+  }
+
+  for (const piece of level.pieces) {
+    if (piece.type !== "wall" && piece.type !== "box") continue;
+    const halfX = piece.size[0] / 2;
+    const halfZ = piece.size[2] / 2;
+    considerBack(
+      piece.position[2] - halfZ,
+      piece.position[1] + piece.size[1] / 2,
+      piece.position[0] - halfX,
+      piece.position[0] + halfX,
+    );
+  }
+
+  return Math.max(1.65, Math.min(desiredDistance, camZ - pos.z));
 }
 
 function addRoomWall(scene: THREE.Scene, level: LevelDefinition): void {
