@@ -1,0 +1,143 @@
+export type TiltSample = { x: number; z: number; source: "gyro" | "dev" | "none" };
+
+type DeviceOrientationPermission = {
+  requestPermission?: () => Promise<"granted" | "denied">;
+};
+
+export class TiltInput {
+  readonly dev: boolean;
+  private beta0: number | null = null;
+  private gamma0: number | null = null;
+  private beta = 0;
+  private gamma = 0;
+  private gotGyro = false;
+  private devX = 0;
+  private devZ = 0;
+  private tiltDegrees: number;
+  private tiltGain: number;
+  private listening = false;
+
+  constructor(dev: boolean, tiltDegrees: number, tiltGain: number) {
+    this.dev = dev;
+    this.tiltDegrees = tiltDegrees;
+    this.tiltGain = tiltGain;
+  }
+
+  async requestPermission(): Promise<boolean> {
+    const ctor = window.DeviceOrientationEvent as unknown as DeviceOrientationPermission | undefined;
+    if (ctor && typeof ctor.requestPermission === "function") {
+      const result = await ctor.requestPermission();
+      return result === "granted";
+    }
+    return typeof window.DeviceOrientationEvent !== "undefined";
+  }
+
+  start(): void {
+    if (this.listening) return;
+    this.listening = true;
+    window.addEventListener("deviceorientation", this.onOrientation, true);
+    if (this.dev) window.addEventListener("keydown", this.onKey);
+    if (this.dev) window.addEventListener("keyup", this.onKeyUp);
+  }
+
+  stop(): void {
+    window.removeEventListener("deviceorientation", this.onOrientation, true);
+    window.removeEventListener("keydown", this.onKey);
+    window.removeEventListener("keyup", this.onKeyUp);
+    this.listening = false;
+  }
+
+  calibrate(): void {
+    if (this.gotGyro) {
+      this.beta0 = this.beta;
+      this.gamma0 = this.gamma;
+    }
+  }
+
+  hasGyro(): boolean {
+    return this.gotGyro;
+  }
+
+  setDevTilt(x: number, z: number): void {
+    if (!this.dev) return;
+    this.devX = clamp(x, -1, 1);
+    this.devZ = clamp(z, -1, 1);
+  }
+
+  sample(): TiltSample {
+    if (this.dev && (this.devX !== 0 || this.devZ !== 0 || !this.gotGyro)) {
+      return { x: this.devX * this.tiltGain, z: this.devZ * this.tiltGain, source: "dev" };
+    }
+    if (!this.gotGyro || this.beta0 === null || this.gamma0 === null) {
+      return { x: 0, z: 0, source: "none" };
+    }
+    const max = (this.tiltDegrees * Math.PI) / 180;
+    const screen = screenAngle();
+    let dBeta = degToRad(this.beta - this.beta0);
+    let dGamma = degToRad(this.gamma - this.gamma0);
+    if (screen === 90) {
+      const swap = dBeta;
+      dBeta = -dGamma;
+      dGamma = swap;
+    } else if (screen === -90 || screen === 270) {
+      const swap = dBeta;
+      dBeta = dGamma;
+      dGamma = -swap;
+    } else if (screen === 180) {
+      dBeta = -dBeta;
+      dGamma = -dGamma;
+    }
+    return {
+      x: clamp(dGamma / max, -1, 1) * this.tiltGain,
+      z: clamp(dBeta / max, -1, 1) * this.tiltGain,
+      source: "gyro",
+    };
+  }
+
+  private onOrientation = (event: DeviceOrientationEvent): void => {
+    if (event.beta === null || event.gamma === null) return;
+    this.beta = event.beta;
+    this.gamma = event.gamma;
+    this.gotGyro = true;
+    if (this.beta0 === null || this.gamma0 === null) this.calibrate();
+  };
+
+  private keys = new Set<string>();
+
+  private onKey = (event: KeyboardEvent): void => {
+    if (!this.dev) return;
+    this.keys.add(event.key);
+    this.syncKeys();
+  };
+
+  private onKeyUp = (event: KeyboardEvent): void => {
+    this.keys.delete(event.key);
+    this.syncKeys();
+  };
+
+  private syncKeys(): void {
+    let x = 0;
+    let z = 0;
+    if (this.keys.has("ArrowLeft") || this.keys.has("a")) x -= 1;
+    if (this.keys.has("ArrowRight") || this.keys.has("d")) x += 1;
+    if (this.keys.has("ArrowUp") || this.keys.has("w")) z -= 1;
+    if (this.keys.has("ArrowDown") || this.keys.has("s")) z += 1;
+    this.devX = x;
+    this.devZ = z;
+  }
+}
+
+function degToRad(value: number): number {
+  return (value * Math.PI) / 180;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function screenAngle(): number {
+  const orientation = window.screen?.orientation?.angle;
+  if (typeof orientation === "number") return orientation;
+  const legacy = (window as unknown as { orientation?: number }).orientation;
+  return typeof legacy === "number" ? legacy : 0;
+}

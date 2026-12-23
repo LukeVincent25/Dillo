@@ -1,0 +1,132 @@
+{
+  "id": 1,
+  "name": "Sunlit Boardwalk",
+  "timeLimitSec": 120,
+  "lives": 3,
+  "spawn": [0, 0.72, 2.35],
+  "killY": -5.5,
+  "tuning": {
+    "gravity": 16,
+    "tiltDegrees": 26,
+    "tiltGain": 0.92,
+    "maxSpeed": 5.6
+  },
+  "environment": {
+    "fogDensity": 0.006,
+    "sunIntensity": 2.35
+  },
+  "camera": {
+    "distance": 5.1,
+    "height": 2.35
+  },
+  "goal": {
+    "type": "goal",
+    "position": [0, -0.28, -16.85],
+    "radius": 0.92
+  },
+  "pieces": [
+    {
+      "type": "box",
+      "position": [0, 0, 1.55],
+      "size": [3.5, 0.32, 4.3],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [-1.83, 0.4, 1.55],
+      "size": [0.16, 0.5, 4.3],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [1.83, 0.4, 1.55],
+      "size": [0.16, 0.5, 4.3],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [0, 0.4, 3.78],
+      "size": [3.82, 0.5, 0.16],
+      "material": "walnut"
+    },
+    {
+      "type": "ramp",
+      "position": [0, -0.46, -2.05],
+      "size": [3.5, 0.28, 4.7],
+      "pitchDeg": -16,
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [-1.83, -0.08, -2.05],
+      "size": [0.16, 0.46, 4.55],
+      "rotationDeg": [-16, 0, 0],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [1.83, -0.08, -2.05],
+      "size": [0.16, 0.46, 4.55],
+      "rotationDeg": [-16, 0, 0],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [0, -0.96, -6.35],
+      "size": [3.5, 0.32, 4.1],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [-1.83, -0.56, -6.35],
+      "size": [0.16, 0.5, 4.1],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [1.83, -0.56, -6.35],
+      "size": [0.16, 0.5, 4.1],
+      "material": "walnut"
+    },
+    {
+      "type": "strip",
+      "position": [0, -0.96, -11.45],
+      "size": [1.08, 0.26, 6.3],
+      "material": "walnut"
+    },
+    {
+      "type": "hazard",
+      "position": [-1.35, -0.55, -11.45],
+      "radius": 0.38
+    },
+    {
+      "type": "hazard",
+      "position": [1.35, -0.55, -11.45],
+      "radius": 0.38
+    },
+    {
+      "type": "box",
+      "position": [0, -0.96, -16.45],
+      "size": [3.7, 0.32, 3.7],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [-1.93, -0.56, -16.45],
+      "size": [0.16, 0.5, 3.7],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [1.93, -0.56, -16.45],
+      "size": [0.16, 0.5, 3.7],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [0, -0.56, -18.38],
+      "size": [4.02, 0.5, 0.16],
+      "material": "walnut"
+    }
+  ]
+}
