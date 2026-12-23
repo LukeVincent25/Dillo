@@ -73,3 +73,7 @@ export function getLevel(id: number): LevelDefinition {
   }
   return level;
 }
+
+export function hasLevel(id: number): boolean {
+  return Boolean(LEVELS[id]);
+}

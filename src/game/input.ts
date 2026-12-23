@@ -1,8 +1,38 @@
 export type TiltSample = { x: number; z: number; source: "gyro" | "dev" | "none" };
 
-type DeviceOrientationPermission = {
-  requestPermission?: () => Promise<"granted" | "denied">;
+type MotionPermissionState = "granted" | "denied";
+
+type MotionPermissionEvent = {
+  requestPermission?: () => Promise<MotionPermissionState>;
 };
+
+function permissionApi(ctor: unknown): MotionPermissionEvent | undefined {
+  if (!ctor || (typeof ctor !== "function" && typeof ctor !== "object")) return undefined;
+  return ctor as MotionPermissionEvent;
+}
+
+/** iOS 13+ shows this only from a tap. Start both prompts before any await. */
+async function requestIosMotionAccess(): Promise<boolean> {
+  const orientationApi = permissionApi(window.DeviceOrientationEvent);
+  const motionApi = permissionApi(window.DeviceMotionEvent);
+  const needsOrientation = typeof orientationApi?.requestPermission === "function";
+  const needsMotion = typeof motionApi?.requestPermission === "function";
+  if (!needsOrientation && !needsMotion) return true;
+
+  try {
+    const orientationAsk = needsOrientation
+      ? orientationApi!.requestPermission!()
+      : Promise.resolve<MotionPermissionState>("granted");
+    const motionAsk = needsMotion
+      ? motionApi!.requestPermission!()
+      : Promise.resolve<MotionPermissionState>("granted");
+    const [orientation, motion] = await Promise.all([orientationAsk, motionAsk]);
+    if (needsOrientation) return orientation === "granted";
+    return motion === "granted";
+  } catch {
+    return false;
+  }
+}
 
 export class TiltInput {
   readonly dev: boolean;
@@ -27,18 +57,15 @@ export class TiltInput {
   }
 
   async requestPermission(): Promise<boolean> {
-    const ctor = window.DeviceOrientationEvent as unknown as DeviceOrientationPermission | undefined;
-    if (ctor && typeof ctor.requestPermission === "function") {
-      const result = await ctor.requestPermission();
-      return result === "granted";
-    }
-    return typeof window.DeviceOrientationEvent !== "undefined";
+    if (typeof window.DeviceOrientationEvent === "undefined") return false;
+    if (!window.isSecureContext) return false;
+    return requestIosMotionAccess();
   }
 
   start(): void {
     if (this.listening) return;
     this.listening = true;
-    window.addEventListener("deviceorientation", this.onOrientation, true);
+    window.addEventListener("deviceorientation", this.onOrientation, { capture: true, passive: true });
     if (this.dev) window.addEventListener("keydown", this.onKey);
     if (this.dev) window.addEventListener("keyup", this.onKeyUp);
   }

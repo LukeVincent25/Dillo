@@ -116,6 +116,7 @@ export type LevelDefinition = {
 export type GamePhase =
   | "boot"
   | "title"
+  | "levelselect"
   | "playing"
   | "respawning"
   | "won"

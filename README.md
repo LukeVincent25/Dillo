@@ -41,17 +41,18 @@ npm run build
 npm start
 ```
 
-## Run on a phone
+## Open on a phone
 
-1. Publish or otherwise serve the app over HTTPS. iPhone motion access requires a secure context.
-2. Open the published URL on the phone.
-3. Tap **Start**. On iPhone, allow motion and orientation when asked.
-4. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
-5. Reach the goal before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life. On levels 2–30 the finish is a hole that throws the armadillo back up.
+Phone browsers cannot open this computer's `localhost`. Publish or otherwise serve the app at an **HTTPS** address, then on the phone open that URL in Safari (iPhone) or Chrome (Android).
 
-There are no on-screen arrows, d-pad, joystick, or arrow buttons.
+1. Tap **Play**, or **Continue** if this phone already has progress. **Levels** opens the course list.
+2. On iPhone, allow **Motion & Orientation Access** when asked. That prompt appears only after a tap, and only on HTTPS.
+3. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
+4. Reach the finish before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life. On levels 2–30 the finish is a hole that throws the armadillo back up. Those courses sit inside a wooden marble-maze tray with a raised rim.
 
-Phone browsers cannot open this machine's localhost. Use the published HTTPS URL for a real gyroscope check.
+There are no on-screen arrows, d-pad, joystick, or arrow buttons. Tilt is the only play control.
+
+Hats unlock as you reach later levels. Pick one from the title card. Hats are visual only.
 
 ## Score API
 
@@ -131,7 +132,7 @@ That script submits a score, lists it, and checks that invalid scores are reject
 
 ## Rules
 
-- Start level 1 from the title card.
-- Clear the ramp and the narrow strip, then roll into the goal.
+- Open the start menu. **Play** starts level 1. **Continue** appears after progress exists and resumes the saved course. **Levels** opens the course list for unlocked, installed levels.
+- Clear the ramp and the narrow strip, then roll into the goal. Later courses finish in a hole that blasts the armadillo up.
 - Win, restart, 3 lives, and a 2-minute timer are on the level.
 - At 0 lives the run is over.

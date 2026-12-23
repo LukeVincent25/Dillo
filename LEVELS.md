@@ -45,7 +45,7 @@ Dillo loads courses from data. The engine in `src/game/` builds physics and mesh
 2. Import the file in `src/levels/index.ts` and add it to `LEVELS`.
 3. Run `npm run validate:levels` after updating that script if you add required checks. The runtime validator is `src/game/validateLevel.ts`.
 
-The current game boots level 1. A later worker can add a level select that calls `getLevel(id)`.
+The start menu boots an installed level through `getLevel(id)`. **Play** starts level 1. **Continue** resumes saved progress. **Levels** lists the installed courses.
 
 ## Coordinates
 
@@ -164,6 +164,6 @@ Jumps are gaps between solid pieces, usually launched by a `ramp` or a `boost`. 
 
 - Keep the ball radius at 0.34. A strip narrower than about 0.9 leaves almost no margin.
 - Rails are optional. Level 1 uses rails on wide decks and leaves the narrow strip open so falling off is the lesson.
-- Levels 2–30 sit inside a wooden tray with a raised walnut rim. The course, tray, and rim use oak or walnut. Falling off the course still drops below `killY` and costs a life.
+- Levels 2–30 sit inside a wooden marble-maze tray with a raised walnut rim. The course, tray, and rim use oak or walnut. Falling off the course still drops below `killY` and costs a life.
 - Support posts under level 1 are visual only and are not part of the level file.
 - Unknown piece types fail validation. Add a new mechanic to the engine and to this document before using it in a level file.

@@ -1,8 +1,19 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
-import { getLevel } from "@/levels";
+import { FIRST_LEVEL, getLevel, hasLevel } from "@/levels";
 import { createArmadillo } from "./armadillo";
 import { GameAudio } from "./audio";
+import { mountHatRack } from "./hatUi";
+import { applyHat, getHat, isHatId, type HatId } from "./hats";
+import {
+  hideResultOverlay,
+  mountGameHud,
+  renderFail,
+  renderGameOver,
+  renderPlayHud,
+  renderWin,
+  type GameHud,
+} from "./hud";
 import { TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
@@ -14,24 +25,30 @@ import {
   configureWorld,
   createArmadilloBody,
 } from "./physics";
+import {
+  continueLevelId,
+  equipHat,
+  hasProgress,
+  isLevelUnlocked,
+  loadProgress,
+  newlyUnlockedHats,
+  reachLevel,
+  recordLevelClear,
+  recordLevelStart,
+  saveProgress,
+  type PlayerProgress,
+} from "./progress";
+import {
+  bindStartMenu,
+  continuePlayLevelId,
+  playLevelId,
+  renderStartMenu,
+} from "./startMenu";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
+import { bindViewport, lockPlayfieldGestures, readViewportSize } from "./viewport";
 
-type Hud = {
-  lives: HTMLElement;
-  timer: HTMLElement;
-  level: HTMLElement;
-  banner: HTMLElement;
-  overlay: HTMLElement;
-  title: HTMLElement;
-  copy: HTMLElement;
-  primary: HTMLButtonElement;
-  form: HTMLFormElement;
-  name: HTMLInputElement;
-  board: HTMLOListElement;
-  status: HTMLElement;
-  playStatus: HTMLElement;
-};
+const FAIL_HOLD_MS = 1600;
 
 type TestApi = {
   ready: boolean;
@@ -39,7 +56,17 @@ type TestApi = {
   setTilt: (x: number, z: number) => void;
   setTimeLeft: (seconds: number) => void;
   setPaused: (paused: boolean) => void;
+  loseLife: (reason?: string) => void;
+  winNow: () => void;
+  reachLevel: (level: number) => void;
+  equipHat: (hatId: string | null) => void;
+  loadLevel: (levelId: number) => void;
   state: () => Record<string, unknown>;
+};
+
+type RunOptions = {
+  autoStart?: boolean;
+  onRequestLevel: (levelId: number, startNow: boolean) => void;
 };
 
 declare global {
@@ -50,7 +77,8 @@ declare global {
 
 export function startGame(root: HTMLElement): () => void {
   const dev = new URLSearchParams(window.location.search).get("dev") === "1";
-  const ui = mountUi(root, dev);
+  const ui = mountGameHud(root, dev);
+  const hatRack = mountHatRack(ui.card);
   let disposed = false;
   let cleanup = () => {};
 
@@ -62,7 +90,18 @@ export function startGame(root: HTMLElement): () => void {
   async function boot(): Promise<void> {
     await RAPIER.init();
     if (disposed) return;
-    cleanup = run(ui, dev);
+    const startId = hasProgress() && hasLevel(continueLevelId()) ? continueLevelId() : FIRST_LEVEL;
+    launch(startId, false);
+  }
+
+  function launch(levelId: number, autoStart: boolean): void {
+    if (disposed) return;
+    cleanup();
+    const safeId = hasLevel(levelId) ? levelId : FIRST_LEVEL;
+    cleanup = run(ui, hatRack, dev, safeId, {
+      autoStart,
+      onRequestLevel: (nextId, startNow) => launch(nextId, startNow),
+    });
   }
 
   return () => {
@@ -73,13 +112,21 @@ export function startGame(root: HTMLElement): () => void {
   };
 }
 
-function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
-  const level = getLevel(1);
+function run(
+  ui: GameHud,
+  hatRack: ReturnType<typeof mountHatRack>,
+  dev: boolean,
+  levelId: number,
+  options: RunOptions,
+): () => void {
+  const level = getLevel(levelId);
   validateLevel(level);
+  ui.canvasHost.replaceChildren();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const bootView = readViewportSize();
+  renderer.setSize(bootView.width, bootView.height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
@@ -90,7 +137,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xc5d5de, level.environment?.fogDensity ?? 0.008);
 
-  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 20000);
+  const camera = new THREE.PerspectiveCamera(55, bootView.width / bootView.height, 0.1, 20000);
   const materials = createMaterials();
 
   const sun = new THREE.Vector3();
@@ -107,7 +154,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const sunLight = new THREE.DirectionalLight(0xffe2b8, level.environment?.sunIntensity ?? 2.35);
   sunLight.position.copy(sun).multiplyScalar(28);
   sunLight.castShadow = true;
-  const shadowSize = window.innerWidth < 700 ? 1024 : 2048;
+  const shadowSize = bootView.width < 700 ? 1024 : 2048;
   sunLight.shadow.mapSize.set(shadowSize, shadowSize);
   sunLight.shadow.camera.near = 2;
   sunLight.shadow.camera.far = 70;
@@ -130,7 +177,7 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   configureWorld(world);
   const built = buildLevel(level, world, materials);
   scene.add(built.group);
-  addSupports(scene, materials);
+  if (level.id === 1) addSupports(scene, materials);
 
   const { body: ballBody, collider: ballCollider } = createArmadilloBody(world, {
     x: level.spawn[0],
@@ -140,6 +187,19 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
 
   const armadillo = createArmadillo(BALL_RADIUS, materials);
   scene.add(armadillo);
+
+  let progress = loadProgress();
+  applyHat(armadillo, progress.equippedHat, BALL_RADIUS);
+
+  const persistProgress = (next: PlayerProgress) => {
+    progress = saveProgress(next);
+    applyHat(armadillo, progress.equippedHat, BALL_RADIUS);
+    hatRack.refresh(progress, onEquipHat);
+  };
+
+  const onEquipHat = (hatId: HatId | null) => {
+    persistProgress(equipHat(progress, hatId));
+  };
 
   const events = new RAPIER.EventQueue(true);
   const input = new TiltInput(dev, level.tuning?.tiltDegrees ?? 24, level.tuning?.tiltGain ?? 1);
@@ -158,6 +218,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   let elapsed = 0;
   let invuln = 0;
   let wonScore = 0;
+  let failReason = "";
+  let failTimer = 0;
+  let unlockedThisWin: HatId[] = [];
   let savingScore = false;
   let last = performance.now();
   let accumulator = 0;
@@ -167,50 +230,74 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
 
+  const nextLevelReady = () => {
+    const nextId = level.id + 1;
+    return hasLevel(nextId) && isLevelUnlocked(nextId, progress);
+  };
+
   const setPhase = (next: GamePhase) => {
     phase = next;
     syncOverlay();
   };
 
   const syncHud = () => {
-    ui.lives.textContent = "● ".repeat(lives).trim() || "—";
-    const whole = Math.max(0, Math.ceil(timeLeft));
-    const m = Math.floor(whole / 60);
-    const s = String(whole % 60).padStart(2, "0");
-    ui.timer.textContent = `${m}:${s}`;
-    ui.level.textContent = level.name;
-    ui.banner.hidden = phase === "title" || phase === "boot";
+    renderPlayHud(ui, {
+      phase,
+      levelId: level.id,
+      lives,
+      maxLives: level.lives,
+      timeLeft,
+    });
+  };
+
+  const hideStartMenu = () => {
+    ui.home.hidden = true;
+    ui.levelsPanel.hidden = true;
+    ui.play.hidden = true;
+    ui.continueBtn.hidden = true;
+    ui.levelsBtn.hidden = true;
+    ui.levelsBack.hidden = true;
   };
 
   const syncOverlay = () => {
     ui.form.hidden = true;
     ui.board.hidden = true;
     ui.status.textContent = "";
-    if (phase === "title") {
-      ui.overlay.hidden = false;
-      ui.title.textContent = "Dillo";
-      ui.copy.textContent =
-        "A rolled armadillo, a wooden course, and your phone. Tilt to roll. There are no on-screen arrows.";
-      ui.primary.hidden = false;
-      ui.primary.textContent = "Start";
+    renderFail(ui, phase === "respawning" ? { reason: failReason, lives, levelId: level.id } : null);
+    if (phase === "title" || phase === "levelselect") {
+      ui.primary.hidden = true;
+      ui.menuBtn.hidden = true;
+      renderStartMenu(ui, phase === "levelselect" ? "levels" : "home", progress);
+      ui.levelsBack.hidden = phase !== "levelselect";
+      ui.eyebrow.textContent = "Tilt marble";
     } else if (phase === "won") {
-      ui.overlay.hidden = false;
-      ui.title.textContent = "Course clear";
-      ui.copy.textContent = `Score ${wonScore}. ${lives} ${lives === 1 ? "life" : "lives"} left.`;
-      ui.primary.hidden = false;
-      ui.primary.textContent = "Play again";
-      ui.form.hidden = false;
-      ui.board.hidden = false;
+      hideStartMenu();
+      ui.menuBtn.hidden = false;
+      const unlockNote =
+        unlockedThisWin.length === 0
+          ? ""
+          : ` Unlocked ${unlockedThisWin.map((id) => getHat(id).name).join(", ")}.`;
+      renderWin(ui, {
+        levelId: level.id,
+        score: wonScore,
+        lives,
+        timeLeft,
+        unlockNote,
+        nextLevel: nextLevelReady(),
+      });
       void refreshBoard();
     } else if (phase === "gameover") {
-      ui.overlay.hidden = false;
-      ui.title.textContent = "Game over";
-      ui.copy.textContent = "The armadillo is out of lives.";
-      ui.primary.hidden = false;
-      ui.primary.textContent = "Try again";
+      hideStartMenu();
+      ui.menuBtn.hidden = false;
+      renderGameOver(ui, { levelId: level.id });
     } else {
-      ui.overlay.hidden = true;
+      hideStartMenu();
+      ui.menuBtn.hidden = true;
+      hideResultOverlay(ui);
     }
+    const showHats = phase === "title" || phase === "won" || phase === "gameover";
+    hatRack.root.hidden = !showHats;
+    if (showHats) hatRack.refresh(progress, onEquipHat);
     syncHud();
   };
 
@@ -225,7 +312,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   const loseLife = (reason: string) => {
     if (phase !== "playing" || invuln > 0) return;
     lives -= 1;
-    ui.playStatus.textContent = reason;
+    failReason = reason;
+    ui.playStatus.textContent = "";
     if (reason === "Fell off the course.") audio.playFall();
     else audio.playImpact(0.85);
     audio.setRolling(0, false);
@@ -235,15 +323,17 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       return;
     }
     phase = "respawning";
-    syncHud();
-    window.setTimeout(() => {
+    syncOverlay();
+    window.clearTimeout(failTimer);
+    failTimer = window.setTimeout(() => {
       if (phase !== "respawning") return;
       timeLeft = level.timeLimitSec;
       resetBall();
       phase = "playing";
+      failReason = "";
       ui.playStatus.textContent = "";
-      syncHud();
-    }, 650);
+      syncOverlay();
+    }, FAIL_HOLD_MS);
   };
 
   const win = () => {
@@ -251,23 +341,48 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     const timeBonus = Math.round(timeLeft * 10);
     wonScore = timeBonus + lives * 500;
     elapsed = level.timeLimitSec - timeLeft;
+    const before = progress;
+    persistProgress(recordLevelClear(level.id));
+    unlockedThisWin = newlyUnlockedHats(before, progress);
     audio.playWin();
     setPhase("won");
   };
 
-  const beginPlay = async () => {
-    const allowed = await input.requestPermission();
-    if (!allowed) {
-      ui.copy.textContent = "Motion access was declined. Dillo needs the phone gyroscope to roll.";
+  const requestLevel = async (nextLevelId: number) => {
+    if (nextLevelId === level.id) {
+      void beginPlay();
       return;
     }
+    const allowed = await input.requestPermission();
+    if (!allowed) {
+      ui.overlay.hidden = false;
+      ui.copy.textContent = motionDeniedCopy();
+      return;
+    }
+    options.onRequestLevel(nextLevelId, true);
+  };
+
+  const beginPlay = async (skipPermission = false) => {
+    if (!skipPermission) {
+      const allowed = await input.requestPermission();
+      if (!allowed) {
+        ui.overlay.hidden = false;
+        ui.copy.textContent = motionDeniedCopy();
+        return;
+      }
+    }
+    audio.unlockFromGesture();
     input.start();
     input.calibrate();
+    persistProgress(recordLevelStart(level.id));
     lives = level.lives;
     timeLeft = level.timeLimitSec;
     resetBall();
+    failReason = "";
+    ui.playStatus.textContent = "";
     setPhase("playing");
     window.clearTimeout(gyroWatch);
+    window.clearTimeout(failTimer);
     if (!dev) {
       gyroWatch = window.setTimeout(() => {
         if (phase === "playing" && !input.hasGyro()) {
@@ -278,10 +393,46 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     }
   };
 
+  bindStartMenu(ui, {
+    play: () => {
+      audio.unlockFromGesture();
+      audio.playMenu();
+      void requestLevel(playLevelId());
+    },
+    continueRun: () => {
+      audio.unlockFromGesture();
+      audio.playMenu();
+      void requestLevel(continuePlayLevelId());
+    },
+    openLevels: () => {
+      audio.unlockFromGesture();
+      audio.playMenu();
+      setPhase("levelselect");
+    },
+    closeLevels: () => {
+      audio.playMenu();
+      setPhase("title");
+    },
+    pickLevel: (nextLevelId) => {
+      audio.unlockFromGesture();
+      audio.playMenu();
+      void requestLevel(nextLevelId);
+    },
+  });
+
   ui.primary.onclick = () => {
     audio.unlockFromGesture();
     audio.playMenu();
-    if (phase === "title" || phase === "won" || phase === "gameover") void beginPlay();
+    if (phase === "won" && nextLevelReady()) {
+      options.onRequestLevel(level.id + 1, true);
+      return;
+    }
+    if (phase === "won" || phase === "gameover") void beginPlay();
+  };
+
+  ui.menuBtn.onclick = () => {
+    audio.playMenu();
+    if (phase === "won" || phase === "gameover") setPhase("title");
   };
 
   ui.form.onsubmit = (event) => {
@@ -357,11 +508,13 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   }
 
   const onResize = () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const view = readViewportSize();
+    camera.aspect = view.width / view.height;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(view.width, view.height);
   };
-  window.addEventListener("resize", onResize);
+  const unbindViewport = bindViewport(onResize);
+  const unlockGestures = lockPlayfieldGestures(ui.canvasHost);
 
   const stepPhysics = (tiltX: number, tiltZ: number) => {
     const gravity = activeGravity(built, ballBody, level);
@@ -418,6 +571,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
         loseLife("Time ran out.");
       }
       const tilt = input.sample();
+      if (input.hasGyro() && ui.playStatus.textContent.startsWith("Waiting for the gyroscope")) {
+        ui.playStatus.textContent = "";
+      }
       accumulator += dt;
       let steps = 0;
       while (accumulator >= FIXED_DT && steps < 15) {
@@ -455,7 +611,8 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
 
   camera.position.set(0, 4.2, 8.5);
   camera.lookAt(0, 0.4, 0);
-  setPhase("title");
+  if (options.autoStart) void beginPlay(true);
+  else setPhase("title");
   raf = requestAnimationFrame(frame);
 
   if (dev) {
@@ -465,9 +622,27 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
       setTilt: (x, z) => input.setDevTilt(x, z),
       setTimeLeft: (seconds: number) => {
         timeLeft = seconds;
+        syncHud();
+      },
+      loseLife: (reason = "Fell off the course.") => {
+        loseLife(reason);
+      },
+      winNow: () => {
+        win();
       },
       setPaused: (next: boolean) => {
         paused = next;
+      },
+      reachLevel: (nextLevel: number) => {
+        persistProgress(reachLevel(progress, nextLevel));
+        syncOverlay();
+      },
+      equipHat: (hatId: string | null) => {
+        onEquipHat(hatId && isHatId(hatId) ? hatId : null);
+        syncOverlay();
+      },
+      loadLevel: (nextId: number) => {
+        options.onRequestLevel(nextId, false);
       },
       state: () => {
         const pos = ballBody.translation();
@@ -475,9 +650,14 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
           phase,
           lives,
           timeLeft,
+          level: level.id,
           score: wonScore,
+          failReason,
           position: { x: pos.x, y: pos.y, z: pos.z },
           gyro: input.hasGyro(),
+          highestLevelReached: progress.highestLevelReached,
+          unlockedHats: progress.unlockedHats,
+          equippedHat: progress.equippedHat,
         };
       },
     };
@@ -486,7 +666,9 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
   return () => {
     cancelAnimationFrame(raf);
     window.clearTimeout(gyroWatch);
-    window.removeEventListener("resize", onResize);
+    window.clearTimeout(failTimer);
+    unbindViewport();
+    unlockGestures();
     window.removeEventListener("pointerdown", hearGesture);
     window.removeEventListener("keydown", hearGesture);
     window.removeEventListener("touchstart", hearGesture);
@@ -499,6 +681,12 @@ function run(ui: Hud & { canvasHost: HTMLElement }, dev: boolean): () => void {
     pmrem.dispose();
     renderer.dispose();
   };
+}
+
+function motionDeniedCopy(): string {
+  return window.isSecureContext
+    ? "Motion access was declined. Allow motion and orientation for this page, then tap Play again."
+    : "Open Dillo over HTTPS on the phone, then tap Play and allow motion.";
 }
 
 async function readJson(response: Response): Promise<{
@@ -577,48 +765,4 @@ function addSupports(scene: THREE.Scene, materials: ReturnType<typeof createMate
     post.castShadow = true;
     scene.add(post);
   }
-}
-
-function mountUi(root: HTMLElement, dev: boolean): Hud & { canvasHost: HTMLElement } {
-  root.innerHTML = `
-    <div class="canvas-host"></div>
-    <div class="banner" hidden>
-      <div><span class="kicker">Level</span><strong data-level></strong></div>
-      <div><span class="kicker">Lives</span><strong data-lives></strong></div>
-      <div><span class="kicker">Time</span><strong data-timer></strong></div>
-    </div>
-    <p class="status-line" data-play-status></p>
-    <div class="overlay">
-      <div class="card">
-        <p class="eyebrow">Tilt marble</p>
-        <h1 data-title>Dillo</h1>
-        <p data-copy></p>
-        <button type="button" data-primary>Start</button>
-        <form data-form hidden>
-          <label>Name <input data-name maxlength="16" autocomplete="nickname" /></label>
-          <button type="submit">Save score</button>
-        </form>
-        <ol data-board hidden></ol>
-        <p class="status" data-status></p>
-      </div>
-    </div>
-  `;
-  if (dev) root.dataset.dev = "1";
-  const canvasHost = root.querySelector(".canvas-host") as HTMLElement;
-  return {
-    canvasHost,
-    lives: root.querySelector("[data-lives]") as HTMLElement,
-    timer: root.querySelector("[data-timer]") as HTMLElement,
-    level: root.querySelector("[data-level]") as HTMLElement,
-    banner: root.querySelector(".banner") as HTMLElement,
-    overlay: root.querySelector(".overlay") as HTMLElement,
-    title: root.querySelector("[data-title]") as HTMLElement,
-    copy: root.querySelector("[data-copy]") as HTMLElement,
-    primary: root.querySelector("[data-primary]") as HTMLButtonElement,
-    form: root.querySelector("[data-form]") as HTMLFormElement,
-    name: root.querySelector("[data-name]") as HTMLInputElement,
-    board: root.querySelector("[data-board]") as HTMLOListElement,
-    status: root.querySelector("[data-status]") as HTMLElement,
-    playStatus: root.querySelector("[data-play-status]") as HTMLElement,
-  };
 }
