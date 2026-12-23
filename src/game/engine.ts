@@ -77,7 +77,7 @@ export function startGame(root: HTMLElement): () => void {
   const dev = new URLSearchParams(window.location.search).get("dev") === "1";
   const ui = mountGameHud(root, dev);
   const hatRack = mountHatRack(root);
-  const session = { score: 0 };
+  const session = { score: 0, motionSettled: false };
   ui.overlay.hidden = true;
   let disposed = false;
   let cleanup = () => {};
@@ -119,7 +119,7 @@ function run(
   hatRack: ReturnType<typeof mountHatRack>,
   dev: boolean,
   levelId: number,
-  session: { score: number },
+  session: { score: number; motionSettled: boolean },
   options: RunOptions,
 ): () => void {
   const level = getLevel(levelId);
@@ -209,9 +209,13 @@ function run(
   const input = new TiltInput(dev, level.tuning?.tiltDegrees ?? 24, level.tuning?.tiltGain ?? 1);
   const audio = new GameAudio();
 
-  const hearGesture = () => {
+  const hearGesture = (event: Event) => {
     audio.unlockFromGesture();
     musicArmed = true;
+    if (holdingMotion) {
+      if (event.type !== "touchstart") void releaseMotionHold();
+      return;
+    }
     if (phase === "playing") audio.setMusicPlaying(true);
     if (dev || input.hasGyro()) return;
     void input.requestPermission().then((allowed) => {
@@ -246,8 +250,9 @@ function run(
   let accumulator = 0;
   let raf = 0;
   let paused = false;
+  let holdingMotion = false;
+  let releasingMotion = false;
   let gyroWatch = 0;
-  let motionAsk: (() => void) | null = null;
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
   const sunOffset = sun.clone().multiplyScalar(26);
@@ -395,22 +400,39 @@ function run(
     options.onRequestLevel(nextLevelId, true);
   };
 
-  const armMotionPermission = () => {
+  const needsMotionTap = () => {
     const orientationApi = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
-    if (typeof orientationApi?.requestPermission !== "function") return;
-    motionAsk = () => {
-      if (motionAsk) window.removeEventListener("pointerdown", motionAsk);
-      motionAsk = null;
-      void input.requestPermission().then((allowed) => {
-        if (!allowed || phase !== "playing") return;
-        input.start();
-        input.calibrate();
-      });
-    };
-    window.addEventListener("pointerdown", motionAsk, { once: true });
+    return typeof orientationApi?.requestPermission === "function";
+  };
+
+  const holdForMotionTap = () => {
+    holdingMotion = true;
+    releasingMotion = false;
+    lives = level.lives;
+    timeLeft = level.timeLimitSec;
+    resetBall();
+    failReason = "";
+    ui.playStatus.textContent = "";
+    ui.overlay.hidden = true;
+    setPhase("boot");
+  };
+
+  const releaseMotionHold = async () => {
+    if (!holdingMotion || releasingMotion) return;
+    releasingMotion = true;
+    try {
+      await input.requestPermission();
+    } catch {
+      // A denied or skipped prompt still starts the held run.
+    }
+    holdingMotion = false;
+    releasingMotion = false;
+    session.motionSettled = true;
+    void beginPlay(true);
   };
 
   const beginPlay = async (skipPermission = false) => {
+    holdingMotion = false;
     if (!skipPermission) {
       const allowed = await input.requestPermission();
       if (!allowed) {
@@ -429,7 +451,6 @@ function run(
     setPhase("playing");
     window.clearTimeout(gyroWatch);
     window.clearTimeout(failTimer);
-    if (skipPermission) armMotionPermission();
   };
 
   const startRun = async () => {
@@ -700,14 +721,15 @@ function run(
   });
   camera.position.copy(camPos);
   camera.lookAt(look);
-  if (options.autoStart) void beginPlay(true);
+  if (options.autoStart && needsMotionTap() && !session.motionSettled) holdForMotionTap();
+  else if (options.autoStart) void beginPlay(true);
   else setPhase("title");
   raf = requestAnimationFrame(frame);
 
   if (dev) {
     window.__DILLO_TEST__ = {
       ready: true,
-      start: () => beginPlay(),
+      start: () => beginPlay(true),
       setTilt: (x, z) => input.setDevTilt(x, z),
       setTimeLeft: (seconds: number) => {
         timeLeft = seconds;
@@ -765,7 +787,6 @@ function run(
     unbindViewport();
     unlockGestures();
     window.removeEventListener("pointerdown", hearGesture);
-    if (motionAsk) window.removeEventListener("pointerdown", motionAsk);
     window.removeEventListener("keydown", hearGesture);
     window.removeEventListener("touchstart", hearGesture);
     audio.dispose();

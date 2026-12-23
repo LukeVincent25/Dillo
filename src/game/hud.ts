@@ -134,7 +134,7 @@ export function renderPlayHud(hud: GameHud, state: PlayHudState): void {
   }
   hud.timer.textContent = formatTimer(state.timeLeft);
   hud.timerBox.classList.toggle("urgent", state.timeLeft <= 15 && state.phase === "playing");
-  hud.banner.hidden = state.phase === "title" || state.phase === "boot" || state.phase === "levelselect";
+  hud.banner.hidden = state.phase === "title" || state.phase === "levelselect";
 }
 
 export function renderFail(hud: GameHud, state: { reason: string; lives: number; levelId: number } | null): void {
