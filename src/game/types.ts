@@ -74,8 +74,15 @@ export type HazardPiece = {
 
 export type GoalPiece = {
   type: "goal";
+  /** The finish is always a hole in the deck, never a ring. */
+  shape: "hole";
+  /** Center of the hole opening. Y is the deck surface. */
   position: Vec3;
   radius: number;
+  /** How far the shaft drops below the surface. */
+  depth?: number;
+  /** Upward launch speed after the ball drops in. */
+  blast?: number;
 };
 
 export type Piece =
@@ -88,6 +95,20 @@ export type Piece =
   | HazardPiece
   | GoalPiece;
 
+export type TrayDefinition = {
+  /** Inner play area, in meters. The raised rim sits outside these edges. */
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  /** Top of the tray floor. */
+  floorY: number;
+  /** Height of the raised rim above the tray floor. */
+  rimHeight: number;
+  /** Rim and floor thickness. */
+  thickness: number;
+};
+
 export type LevelDefinition = {
   id: number;
   name: string;
@@ -97,6 +118,8 @@ export type LevelDefinition = {
   killY: number;
   goal: GoalPiece;
   pieces: Piece[];
+  /** Wooden labyrinth box. Level 1 sits in a tray on a table. */
+  tray?: TrayDefinition;
   tuning?: {
     gravity?: number;
     tiltDegrees?: number;

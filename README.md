@@ -5,7 +5,7 @@ Dillo is a mobile marble game. The player is a rolled-up armadillo. The only pla
 ## Stack
 
 - **Next.js and React** serve the game page and the score API from one app.
-- **Three.js** draws the course with physically based materials, a sky, image-based lighting, and shadows.
+- **Three.js** draws the wooden tray, table, and course with physically based materials, image-based lighting, and shadows.
 - **Rapier** (`@dimforge/rapier3d-compat`) runs the rigid-body simulation, including continuous collision so the ball does not tunnel through the deck.
 - **Postgres** stores scores on the published app. Local development uses PGlite and keeps the same SQL.
 
@@ -48,7 +48,7 @@ Phone browsers cannot open this computer's `localhost`. Publish or otherwise ser
 1. Tap **Play**, or **Continue** if this phone already has progress. **Levels** opens the course list.
 2. On iPhone, allow **Motion & Orientation Access** when asked. That prompt appears only after a tap, and only on HTTPS.
 3. Hold the phone in a comfortable resting tilt. That pose is the neutral point. Tilt to roll.
-4. Reach the finish before the two-minute timer ends. You have 3 lives. Falling off, touching a hazard, or running out of time costs a life. On levels 2–30 the finish is a hole that throws the armadillo back up. Those courses sit inside a wooden marble-maze tray with a raised rim.
+4. Roll through the wooden tray and into the hole before the two-minute timer ends. The hole blasts the armadillo upward and clears the course. You have 3 lives. Falling onto the tray floor, touching a hazard, or running out of time costs a life.
 
 There are no on-screen arrows, d-pad, joystick, or arrow buttons. Tilt is the only play control.
 
@@ -133,6 +133,6 @@ That script submits a score, lists it, and checks that invalid scores are reject
 ## Rules
 
 - Open the start menu. **Play** starts level 1. **Continue** appears after progress exists and resumes the saved course. **Levels** opens the course list for unlocked, installed levels.
-- Clear the ramp and the narrow strip, then roll into the goal. Later courses finish in a hole that blasts the armadillo up.
+- Clear the ramp and the narrow strip, then roll into the hole. The hole blasts the armadillo up.
 - Win, restart, 3 lives, and a 2-minute timer are on the level.
 - At 0 lives the run is over.

@@ -17,7 +17,7 @@ html, body {
   min-height: 100svh;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #8eafc4;
+  background: #cbbba6;
   color: var(--ink);
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   touch-action: none;

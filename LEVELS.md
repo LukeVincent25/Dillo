@@ -6,7 +6,7 @@ Dillo loads courses from data. The engine in `src/game/` builds physics and mesh
 
 | Slot | Status | File |
 | --- | --- | --- |
-| 1 | Built: Sunlit Boardwalk | `src/levels/level-01.json` |
+| 1 | Built: Oak Tray | `src/levels/level-01.json` |
 | 2 | Built: Copper Switchback | `src/levels/level-02.json` |
 | 3 | Built: Harbor Gaps | `src/levels/level-03.json` |
 | 4 | Built: Mill Race | `src/levels/level-04.json` |
@@ -73,7 +73,8 @@ The start menu boots an installed level through `getLevel(id)`. **Play** starts 
   },
   "environment": { "fogDensity": 0.018, "sunIntensity": 3.1 },
   "camera": { "distance": 6.4, "height": 3.15 },
-  "goal": { "type": "goal", "position": [0, 0, -12], "radius": 0.9 },
+  "goal": { "type": "goal", "shape": "hole", "position": [0, 0, -12], "radius": 0.56, "depth": 1.15, "blast": 12 },
+  "tray": { "minX": -2.3, "maxX": 2.3, "minZ": -14, "maxZ": 4, "floorY": -2.2, "rimHeight": 2.6, "thickness": 0.22 },
   "pieces": []
 }
 ```
@@ -81,6 +82,10 @@ The start menu boots an installed level through `getLevel(id)`. **Play** starts 
 `tuning.tiltDegrees` is the phone tilt that maps to full input. Lower values make the ball twitchier. `maxSpeed` caps speed across the course; falling and jump arcs keep their vertical speed. Raise difficulty later with longer courses, higher `maxSpeed`, tighter `tiltDegrees`, narrower strips, and smaller jump landings. Level 30 should be extremely hard. Level 1 stays forgiving: a ramp, then one narrow strip.
 
 Falling below `killY`, touching a `hazard`, or letting `timeLimitSec` reach zero costs one life and resets the ball to `spawn`. At 0 lives the run ends.
+
+### `tray`
+
+Level 1 is a wooden labyrinth box. `tray` builds the tray floor and the raised wooden rim around the course. The engine also stands that tray on a table. `minX`, `maxX`, `minZ`, and `maxZ` are the inner edges of the box. `floorY` is the top of the tray floor. `rimHeight` is how far the rim rises above that floor. `thickness` is the wood thickness. Leave the rim outside the course walls. If the ball drops onto the tray floor, and it is not in the goal hole, the run loses a life.
 
 ## Piece types
 
@@ -148,13 +153,17 @@ A sensor. Touching it costs a life. Give either `radius` or `size`.
 
 ### `goal`
 
-Also set the level `goal` field. The loader builds the finish trigger from that field. A `goal` entry inside `pieces` is ignored.
+The finish is a hole in the ground. Set the level `goal` field. The loader builds the hole, the shaft, and the finish sensor from that field. A `goal` entry inside `pieces` is ignored. After the armadillo drops in, the hole blasts it upward.
+
+`position` is the center of the opening, and `position[1]` is the deck surface. `radius` is the hole radius and must be wider than the armadillo, whose radius is 0.34. `depth` is how far the shaft drops. `blast` is the upward launch speed after the ball falls in. The finish stays a hole in the ground. It is not a ring.
+
+Leave an opening in the deck under the hole. A solid box across the finish will stop the ball from dropping in. Level 1 splits the end deck into boards around the hole.
 
 ```json
-{ "type": "goal", "position": [0, -0.2, -14], "radius": 0.9 }
+{ "type": "goal", "shape": "hole", "position": [0, 0, -14], "radius": 0.56, "depth": 1.15, "blast": 12 }
 ```
 
-Levels 2–30 finish in a hole cut into the last deck. The hole floor has an upward `boost`. The `goal` trigger sits above that hole, so the run clears after the armadillo drops in and the boost throws it back up. The current foundation loader still draws the brass ring from the `goal` field and ends the run when the ball touches that trigger.
+The ball wins only after it has dropped into the hole and been blasted upward. Levels 2–30 already cut that hole into the last deck and keep an upward boost in the shaft.
 
 ## Jumps
 
@@ -165,5 +174,5 @@ Jumps are gaps between solid pieces, usually launched by a `ramp` or a `boost`. 
 - Keep the ball radius at 0.34. A strip narrower than about 0.9 leaves almost no margin.
 - Rails are optional. Level 1 uses rails on wide decks and leaves the narrow strip open so falling off is the lesson.
 - Levels 2–30 sit inside a wooden marble-maze tray with a raised walnut rim. The course, tray, and rim use oak or walnut. Falling off the course still drops below `killY` and costs a life.
-- Support posts under level 1 are visual only and are not part of the level file.
+- Level 1 sits in a wooden tray on a table. The tray floor and raised rim come from the `tray` field.
 - Unknown piece types fail validation. Add a new mechanic to the engine and to this document before using it in a level file.

@@ -58,6 +58,7 @@ export function buildLevel(
     addPiece(piece, world, group, materials, sensors, gravityZones, boosts, () => boostId++);
   }
   addGoal(level, world, group, materials, sensors);
+  if (level.tray) addTray(level, world, group, materials);
 
   return { group, sensors, gravityZones, boosts, baseGravity };
 }
@@ -311,25 +312,139 @@ function addGoal(
   sensors: Map<number, SensorTag>,
 ): void {
   const goal = level.goal;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(goal.radius * 0.78, 0.11, 14, 40), materials.goal);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.set(goal.position[0], goal.position[1] - 0.15, goal.position[2]);
-  ring.castShadow = true;
-  group.add(ring);
-  const bowl = new THREE.Mesh(
-    new THREE.CylinderGeometry(goal.radius * 0.55, goal.radius * 0.7, 0.08, 28),
-    materials.goal,
+  const depth = goal.depth ?? 1.15;
+  const [x, surfaceY, z] = goal.position;
+  const wall = new THREE.MeshPhysicalMaterial({
+    color: 0x4a3424,
+    roughness: 0.9,
+    metalness: 0.02,
+    side: THREE.DoubleSide,
+  });
+  const pit = new THREE.MeshPhysicalMaterial({
+    color: 0x1a120c,
+    roughness: 1,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
+
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(goal.radius * 0.98, goal.radius * 0.9, depth, 36, 1, true),
+    wall,
   );
-  bowl.position.set(goal.position[0], goal.position[1] - 0.28, goal.position[2]);
-  bowl.receiveShadow = true;
-  group.add(bowl);
+  shaft.position.set(x, surfaceY - depth / 2, z);
+  shaft.receiveShadow = true;
+  group.add(shaft);
+
+  const bottom = new THREE.Mesh(new THREE.CircleGeometry(goal.radius * 0.92, 36), pit);
+  bottom.rotation.x = -Math.PI / 2;
+  bottom.position.set(x, surfaceY - depth + 0.01, z);
+  group.add(bottom);
+
+  // Cover the square deck gap with the finish boards, cut by a round hole.
+  if (level.id === 1) {
+    const cap = holeCapGeometry(1.84, 2.28, 1.46, goal.radius);
+    const capMesh = new THREE.Mesh(cap, materials.get("oak"));
+    capMesh.position.set(x, surfaceY + 0.001, z);
+    capMesh.receiveShadow = true;
+    capMesh.castShadow = true;
+    group.add(capMesh);
+  }
+
+  const floor = world.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(x, surfaceY - depth, z),
+  );
+  world.createCollider(
+    RAPIER.ColliderDesc.cylinder(0.04, goal.radius * 0.9).setFriction(0.8),
+    floor,
+  );
+
   const collider = world.createCollider(
-    RAPIER.ColliderDesc.ball(goal.radius)
-      .setTranslation(goal.position[0], goal.position[1], goal.position[2])
+    RAPIER.ColliderDesc.ball(goal.radius * 0.62)
+      .setTranslation(x, surfaceY - Math.min(depth * 0.62, depth - 0.28), z)
       .setSensor(true)
       .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
   );
   sensors.set(collider.handle, { kind: "goal" });
+}
+
+function addTray(
+  level: LevelDefinition,
+  world: RAPIER.World,
+  group: THREE.Group,
+  materials: MaterialKit,
+): void {
+  const tray = level.tray;
+  if (!tray) return;
+  const width = tray.maxX - tray.minX;
+  const depth = tray.maxZ - tray.minZ;
+  const cx = (tray.minX + tray.maxX) / 2;
+  const cz = (tray.minZ + tray.maxZ) / 2;
+  const floorThickness = tray.thickness;
+  const floorCenterY = tray.floorY - floorThickness / 2;
+
+  addSolid(
+    world,
+    group,
+    materials.get("oak"),
+    [cx, floorCenterY, cz],
+    [width + tray.thickness * 2, floorThickness, depth + tray.thickness * 2],
+  );
+
+  const rimY = tray.floorY + tray.rimHeight / 2;
+  const outerW = width + tray.thickness * 2;
+  addSolid(world, group, materials.get("walnut"), [cx, rimY, tray.maxZ + tray.thickness / 2], [outerW, tray.rimHeight, tray.thickness]);
+  addSolid(world, group, materials.get("walnut"), [cx, rimY, tray.minZ - tray.thickness / 2], [outerW, tray.rimHeight, tray.thickness]);
+  addSolid(world, group, materials.get("walnut"), [tray.minX - tray.thickness / 2, rimY, cz], [tray.thickness, tray.rimHeight, depth]);
+  addSolid(world, group, materials.get("walnut"), [tray.maxX + tray.thickness / 2, rimY, cz], [tray.thickness, tray.rimHeight, depth]);
+
+  const lipY = tray.floorY + tray.rimHeight + 0.03;
+  addSolid(world, group, materials.get("oak"), [cx, lipY, tray.maxZ + tray.thickness / 2], [outerW + 0.06, 0.06, tray.thickness + 0.06], false);
+  addSolid(world, group, materials.get("oak"), [cx, lipY, tray.minZ - tray.thickness / 2], [outerW + 0.06, 0.06, tray.thickness + 0.06], false);
+  addSolid(world, group, materials.get("oak"), [tray.minX - tray.thickness / 2, lipY, cz], [tray.thickness + 0.06, 0.06, depth], false);
+  addSolid(world, group, materials.get("oak"), [tray.maxX + tray.thickness / 2, lipY, cz], [tray.thickness + 0.06, 0.06, depth], false);
+
+  for (const piece of level.pieces) {
+    if (piece.type !== "box" && piece.type !== "strip" && piece.type !== "ramp") continue;
+    if (!("size" in piece) || !piece.size) continue;
+    const bottom = piece.position[1] - piece.size[1] / 2 - (piece.type === "ramp" ? 0.35 : 0);
+    const height = bottom - tray.floorY;
+    if (height < 0.08) continue;
+    const plinth = boxMesh([piece.size[0] * 0.92, height, piece.size[2] * 0.92], materials.get("walnut"));
+    plinth.position.set(piece.position[0], tray.floorY + height / 2, piece.position[2]);
+    group.add(plinth);
+  }
+}
+
+function addSolid(
+  world: RAPIER.World,
+  group: THREE.Group,
+  material: THREE.Material,
+  position: Vec3,
+  size: Vec3,
+  collide = true,
+): void {
+  const mesh = boxMesh(size, material);
+  mesh.position.set(...position);
+  group.add(mesh);
+  if (!collide) return;
+  const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(position[0], position[1], position[2]));
+  world.createCollider(RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2).setFriction(0.8), body);
+}
+
+function holeCapGeometry(halfX: number, front: number, back: number, radius: number): THREE.ExtrudeGeometry {
+  // After the mesh is laid flat, shape +Y points toward world -Z.
+  const shape = new THREE.Shape();
+  shape.moveTo(-halfX, -front);
+  shape.lineTo(halfX, -front);
+  shape.lineTo(halfX, back);
+  shape.lineTo(-halfX, back);
+  shape.closePath();
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, radius, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.028, bevelEnabled: false, curveSegments: 32 });
+  geometry.rotateX(-Math.PI / 2);
+  return geometry;
 }
 
 function boxMesh(size: Vec3, material: THREE.Material): THREE.Mesh {

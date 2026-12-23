@@ -30,13 +30,27 @@ export function validateLevel(level: LevelDefinition): void {
   if (!(level.lives > 0)) throw new Error(`Level ${level.id} needs lives.`);
   if (!isVec3(level.spawn)) throw new Error(`Level ${level.id} spawn must be a vec3.`);
   if (!Number.isFinite(level.killY)) throw new Error(`Level ${level.id} needs killY.`);
-  if (!level.goal || level.goal.type !== "goal" || !isVec3(level.goal.position)) {
-    throw new Error(`Level ${level.id} needs a goal.`);
+  if (!level.goal || level.goal.type !== "goal" || level.goal.shape !== "hole" || !isVec3(level.goal.position)) {
+    throw new Error(`Level ${level.id} needs a hole goal.`);
+  }
+  if (!(level.goal.radius > 0.36)) {
+    throw new Error(`Level ${level.id} hole radius must be wider than the armadillo.`);
   }
   if (!Array.isArray(level.pieces) || level.pieces.length === 0) {
     throw new Error(`Level ${level.id} needs pieces.`);
   }
+  if (level.tray) validateTray(level.id, level.tray);
   for (const piece of level.pieces) validatePiece(level.id, piece);
+}
+
+function validateTray(levelId: number, tray: NonNullable<LevelDefinition["tray"]>): void {
+  const numbers = [tray.minX, tray.maxX, tray.minZ, tray.maxZ, tray.floorY, tray.rimHeight, tray.thickness];
+  if (numbers.some((value) => !Number.isFinite(value))) {
+    throw new Error(`Level ${levelId} tray needs finite bounds.`);
+  }
+  if (!(tray.maxX > tray.minX) || !(tray.maxZ > tray.minZ) || !(tray.rimHeight > 0) || !(tray.thickness > 0)) {
+    throw new Error(`Level ${levelId} tray bounds are invalid.`);
+  }
 }
 
 function validatePiece(levelId: number, piece: Piece): void {
@@ -56,8 +70,8 @@ function validatePiece(levelId: number, piece: Piece): void {
     return;
   }
   if (piece.type === "goal") {
-    if (!isVec3(piece.position) || !(piece.radius > 0)) {
-      throw new Error(`Level ${levelId} goal is incomplete.`);
+    if (!isVec3(piece.position) || !(piece.radius > 0) || piece.shape !== "hole") {
+      throw new Error(`Level ${levelId} goal must be a hole.`);
     }
     return;
   }

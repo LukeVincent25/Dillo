@@ -57,7 +57,7 @@ export function renderStartMenu(ui: StartMenuUi, view: StartMenuView, progress: 
   if (view === "home") {
     ui.title.textContent = "Dillo";
     ui.copy.textContent =
-      "A rolled armadillo, a wooden course, and your phone. Tilt to roll. There are no on-screen arrows.";
+      "A rolled armadillo in a wooden maze tray. Tilt the phone to roll. There are no on-screen arrows.";
     ui.play.textContent = "Play";
     ui.continueBtn.textContent = continueLabel(progress);
     ui.levelsBtn.textContent = "Levels";

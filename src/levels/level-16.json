@@ -27,10 +27,13 @@
     "type": "goal",
     "position": [
       0,
-      1.22,
+      -0.16,
       -19.1
     ],
-    "radius": 0.74
+    "radius": 0.74,
+    "shape": "hole",
+    "depth": 0.9,
+    "blast": 12
   },
   "pieces": [
     {

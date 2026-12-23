@@ -16,7 +16,10 @@ for (const file of files) {
   if (level.id !== expectedId) fail(`${file} must use id ${expectedId}`);
   if (level.timeLimitSec !== 120) fail(`level ${level.id} time limit must be 120 seconds`);
   if (level.lives !== 3) fail(`level ${level.id} must start with 3 lives`);
-  if (!level.goal || level.goal.type !== "goal") fail(`level ${level.id} needs a goal`);
+  if (!level.goal || level.goal.type !== "goal" || level.goal.shape !== "hole") {
+    fail(`level ${level.id} goal must be a hole`);
+  }
+  if (!(level.goal.radius > 0.36)) fail(`level ${level.id} hole radius must be wider than the armadillo`);
   if (!Array.isArray(level.pieces) || level.pieces.length < 4) fail(`level ${level.id} needs a course`);
   for (const piece of level.pieces) {
     if (!types.has(piece.type)) fail(`level ${level.id} has unknown piece ${piece.type}`);
@@ -25,6 +28,9 @@ for (const file of files) {
     const hasRamp = level.pieces.some((piece) => piece.type === "ramp");
     const hasStrip = level.pieces.some((piece) => piece.type === "strip");
     if (!hasRamp || !hasStrip) fail("level 1 should include a ramp and a narrow strip");
+    if (!level.tray || !(level.tray.rimHeight > 0) || !(level.tray.thickness > 0)) {
+      fail("level 1 needs a wooden tray");
+    }
   } else {
     const holeBoost = level.pieces.some(
       (piece) =>
