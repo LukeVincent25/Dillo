@@ -8,7 +8,8 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit",
-    "validate:levels": "node scripts/validate-levels.mjs"
+    "validate:levels": "node scripts/validate-levels.mjs",
+    "check:scores": "node scripts/check-scores.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
