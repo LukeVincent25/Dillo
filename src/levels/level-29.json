@@ -8,7 +8,7 @@
     0.72,
     2.55
   ],
-  "killY": -6.41,
+  "killY": -2.78,
   "tuning": {
     "gravity": 19.286,
     "tiltDegrees": 15.171,
@@ -178,7 +178,7 @@
       ],
       "length": 3.8,
       "radius": 0.105,
-      "material": "steel"
+      "material": "walnut"
     },
     {
       "type": "box",
@@ -192,7 +192,7 @@
         0.3,
         5
       ],
-      "material": "stone"
+      "material": "oak"
     },
     {
       "type": "box",
@@ -301,7 +301,7 @@
       "segments": 22,
       "startDeg": 180,
       "endDeg": 276,
-      "material": "steel"
+      "material": "oak"
     },
     {
       "type": "box",
@@ -315,7 +315,7 @@
         0.3,
         3.4
       ],
-      "material": "stone"
+      "material": "oak"
     },
     {
       "type": "box",
@@ -385,7 +385,7 @@
         0.3,
         2.15
       ],
-      "material": "stone"
+      "material": "oak"
     },
     {
       "type": "wall",
@@ -461,6 +461,76 @@
         0
       ],
       "strength": 5.2
+    },
+    {
+      "type": "box",
+      "position": [
+        0.613,
+        -3.34,
+        -17.325
+      ],
+      "size": [
+        7.626,
+        0.36,
+        45.551
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -3.08,
+        0.105,
+        -17.325
+      ],
+      "size": [
+        0.24,
+        6.53,
+        45.551
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        4.306,
+        0.105,
+        -17.325
+      ],
+      "size": [
+        0.24,
+        6.53,
+        45.551
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.613,
+        0.105,
+        5.33
+      ],
+      "size": [
+        7.146,
+        6.53,
+        0.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0.613,
+        0.105,
+        -39.98
+      ],
+      "size": [
+        7.146,
+        6.53,
+        0.24
+      ],
+      "material": "walnut"
     }
   ]
 }
