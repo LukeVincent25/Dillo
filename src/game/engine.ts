@@ -17,6 +17,7 @@ import {
 import { TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
+import { createRoomTexture } from "./textures";
 import {
   BALL_RADIUS,
   FIXED_DT,
@@ -129,51 +130,56 @@ function run(
   renderer.setSize(bootView.width, bootView.height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.98;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   ui.canvasHost.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const fogDensity = level.environment?.fogDensity ?? 0;
-  if (fogDensity > 0) scene.fog = new THREE.FogExp2(0xd9cfc2, fogDensity);
+  scene.fog = new THREE.FogExp2(0xcbbba4, Math.min(level.environment?.fogDensity ?? 0.004, 0.004));
 
   const camera = new THREE.PerspectiveCamera(55, bootView.width / bootView.height, 0.1, 20000);
   const materials = createMaterials();
 
   const sun = new THREE.Vector3();
-  sun.setFromSphericalCoords(1, THREE.MathUtils.degToRad(68), THREE.MathUtils.degToRad(148));
-  const skyTexture = createRoomTexture();
-  scene.background = skyTexture;
+  sun.setFromSphericalCoords(1, THREE.MathUtils.degToRad(42), THREE.MathUtils.degToRad(118));
+  const roomTexture = createRoomTexture(sun);
+  scene.background = new THREE.Color(0xb7a48c);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTarget = pmrem.fromEquirectangular(skyTexture);
+  const envTarget = pmrem.fromEquirectangular(roomTexture);
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 0.95;
 
-  const hemi = new THREE.HemisphereLight(0xfff1dc, 0x6a4a30, 0.55);
+  const hemi = new THREE.HemisphereLight(0xf0e2cc, 0x6a4a30, 0.62);
   scene.add(hemi);
-  const sunLight = new THREE.DirectionalLight(0xffe6c4, level.environment?.sunIntensity ?? 1.85);
-  sunLight.position.copy(sun).multiplyScalar(28);
+  const sunLight = new THREE.DirectionalLight(0xffe6c8, level.environment?.sunIntensity ?? 2.35);
+  sunLight.position.copy(sun).multiplyScalar(26);
   sunLight.castShadow = true;
   const shadowSize = bootView.width < 700 ? 1024 : 2048;
+  const shadowExtent = bootView.width < 700 ? 8.5 : 11;
   sunLight.shadow.mapSize.set(shadowSize, shadowSize);
-  sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 70;
-  sunLight.shadow.camera.left = -18;
-  sunLight.shadow.camera.right = 18;
-  sunLight.shadow.camera.top = 18;
-  sunLight.shadow.camera.bottom = -18;
-  sunLight.shadow.bias = -0.00025;
-  sunLight.target.position.set(0, -1, -6);
+  sunLight.shadow.camera.near = 1.5;
+  sunLight.shadow.camera.far = 52;
+  sunLight.shadow.camera.left = -shadowExtent;
+  sunLight.shadow.camera.right = shadowExtent;
+  sunLight.shadow.camera.top = shadowExtent;
+  sunLight.shadow.camera.bottom = -shadowExtent;
+  sunLight.shadow.bias = -0.00018;
+  sunLight.shadow.normalBias = 0.028;
+  sunLight.shadow.radius = 2.4;
+  sunLight.target.position.set(0, 0, 0);
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  if (level.tray) addTable(scene, materials, level);
+  const fill = new THREE.DirectionalLight(0xd8c8b0, 0.42);
+  fill.position.set(-8, 6, 10);
+  scene.add(fill);
 
   const world = new RAPIER.World({ x: 0, y: -(level.tuning?.gravity ?? 18), z: 0 });
   configureWorld(world);
   const built = buildLevel(level, world, materials);
   scene.add(built.group);
+  addRoomWall(scene);
 
   const { body: ballBody, collider: ballCollider } = createArmadilloBody(world, {
     x: level.spawn[0],
@@ -229,6 +235,7 @@ function run(
   let gyroWatch = 0;
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
+  const sunOffset = sun.clone().multiplyScalar(26);
 
   const nextLevelReady = () => {
     const nextId = level.id + 1;
@@ -640,6 +647,7 @@ function run(
     camera.position.lerp(camPos, 1 - Math.pow(0.0008, dt));
     look.set(pos.x, pos.y + 0.15, pos.z - 1.6);
     camera.lookAt(look);
+    sunLight.position.set(pos.x + sunOffset.x, pos.y + sunOffset.y, pos.z + sunOffset.z);
     sunLight.target.position.set(pos.x, pos.y, pos.z);
 
     renderer.render(scene, camera);
@@ -714,7 +722,7 @@ function run(
     input.stop();
     events.free();
     world.free();
-    skyTexture.dispose();
+    roomTexture.dispose();
     envTarget.dispose();
     pmrem.dispose();
     renderer.dispose();
@@ -741,43 +749,13 @@ async function readJson(response: Response): Promise<{
   }
 }
 
-function createRoomTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas 2D is unavailable.");
-  const gradient = ctx.createLinearGradient(0, 0, 0, 512);
-  gradient.addColorStop(0, "#efe4d4");
-  gradient.addColorStop(0.45, "#e2d3c0");
-  gradient.addColorStop(0.7, "#cbb79f");
-  gradient.addColorStop(1, "#8d6844");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1024, 512);
-  const windowLight = ctx.createRadialGradient(280, 120, 10, 280, 120, 180);
-  windowLight.addColorStop(0, "rgba(255, 248, 230, 0.9)");
-  windowLight.addColorStop(1, "rgba(255, 248, 230, 0)");
-  ctx.fillStyle = windowLight;
-  ctx.fillRect(80, 0, 420, 280);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function addTable(
-  scene: THREE.Scene,
-  materials: ReturnType<typeof createMaterials>,
-  level: LevelDefinition,
-): void {
-  const tray = level.tray;
-  const top = tray ? tray.floorY - tray.thickness : -2.6;
-  const table = new THREE.Mesh(new THREE.BoxGeometry(16, 0.28, 28), materials.table);
-  table.position.set(0, top - 0.14, -7);
-  table.receiveShadow = true;
-  table.castShadow = true;
-  scene.add(table);
+function addRoomWall(scene: THREE.Scene): void {
+  const wall = new THREE.Mesh(
+    new THREE.PlaneGeometry(36, 16),
+    new THREE.MeshStandardMaterial({ color: 0xc4b29a, roughness: 0.92, metalness: 0 }),
+  );
+  wall.position.set(0, 4.2, -24);
+  scene.add(wall);
 }
 
 function activeGravity(built: BuiltLevel, body: RAPIER.RigidBody, level: LevelDefinition): THREE.Vector3 {

@@ -38,6 +38,7 @@ export type BoostZone = {
 };
 
 const DEG = Math.PI / 180;
+const METERS_PER_TILE = 1.05;
 
 export function buildLevel(
   level: LevelDefinition,
@@ -59,6 +60,7 @@ export function buildLevel(
   }
   addGoal(level, world, group, materials, sensors);
   if (level.tray) addTray(level, world, group, materials);
+  addToyTable(level, group, materials);
 
   return { group, sensors, gravityZones, boosts, baseGravity };
 }
@@ -109,6 +111,7 @@ function addPiece(
     case "boost": {
       const id = nextBoostId();
       const mesh = boxMesh(piece.size, materials.boost);
+      fitBoxUVs(mesh, piece.size);
       applyTransform(mesh, piece.position, [0, piece.yawDeg ?? 0, 0]);
       group.add(mesh);
       const collider = world.createCollider(
@@ -159,6 +162,7 @@ function addBox(
   quaternion?: THREE.Quaternion,
 ): void {
   const mesh = boxMesh(size, materials.get(material));
+  fitBoxUVs(mesh, size);
   const quat = quaternion ?? applyTransform(mesh, position, rotationDeg);
   if (quaternion) {
     mesh.position.set(...position);
@@ -292,6 +296,7 @@ function addHazard(
   } else {
     const box = size ?? [0.6, 0.6, 0.6];
     const mesh = boxMesh(box, materials.hazardGlow);
+    fitBoxUVs(mesh, box);
     mesh.position.set(...position);
     group.add(mesh);
     collider = world.createCollider(
@@ -314,28 +319,22 @@ function addGoal(
   const goal = level.goal;
   const depth = goal.depth ?? 1.15;
   const [x, surfaceY, z] = goal.position;
-  const wall = new THREE.MeshPhysicalMaterial({
-    color: 0x4a3424,
-    roughness: 0.9,
-    metalness: 0.02,
-    side: THREE.DoubleSide,
-  });
-  const pit = new THREE.MeshPhysicalMaterial({
-    color: 0x1a120c,
-    roughness: 1,
-    metalness: 0,
-    side: THREE.DoubleSide,
-  });
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(goal.radius * 0.92, 0.045, 16, 48), materials.tray);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(x, surfaceY + 0.02, z);
+  rim.castShadow = true;
+  rim.receiveShadow = true;
+  group.add(rim);
 
   const shaft = new THREE.Mesh(
     new THREE.CylinderGeometry(goal.radius * 0.98, goal.radius * 0.9, depth, 36, 1, true),
-    wall,
+    materials.hole,
   );
   shaft.position.set(x, surfaceY - depth / 2, z);
   shaft.receiveShadow = true;
   group.add(shaft);
 
-  const bottom = new THREE.Mesh(new THREE.CircleGeometry(goal.radius * 0.92, 36), pit);
+  const bottom = new THREE.Mesh(new THREE.CircleGeometry(goal.radius * 0.92, 36), materials.hole);
   bottom.rotation.x = -Math.PI / 2;
   bottom.position.set(x, surfaceY - depth + 0.01, z);
   group.add(bottom);
@@ -409,7 +408,9 @@ function addTray(
     const bottom = piece.position[1] - piece.size[1] / 2 - (piece.type === "ramp" ? 0.35 : 0);
     const height = bottom - tray.floorY;
     if (height < 0.08) continue;
-    const plinth = boxMesh([piece.size[0] * 0.92, height, piece.size[2] * 0.92], materials.get("walnut"));
+    const plinthSize: Vec3 = [piece.size[0] * 0.92, height, piece.size[2] * 0.92];
+    const plinth = boxMesh(plinthSize, materials.get("walnut"));
+    fitBoxUVs(plinth, plinthSize);
     plinth.position.set(piece.position[0], tray.floorY + height / 2, piece.position[2]);
     group.add(plinth);
   }
@@ -424,6 +425,7 @@ function addSolid(
   collide = true,
 ): void {
   const mesh = boxMesh(size, material);
+  fitBoxUVs(mesh, size);
   mesh.position.set(...position);
   group.add(mesh);
   if (!collide) return;
@@ -447,11 +449,146 @@ function holeCapGeometry(halfX: number, front: number, back: number, radius: num
   return geometry;
 }
 
+function addToyTable(level: LevelDefinition, group: THREE.Group, materials: MaterialKit): void {
+  const tray = level.tray;
+  const bounds = courseBounds(level);
+  const width = tray ? tray.maxX - tray.minX + tray.thickness * 2 : bounds.maxX - bounds.minX + 0.4;
+  const depth = tray ? tray.maxZ - tray.minZ + tray.thickness * 2 : bounds.maxZ - bounds.minZ + 0.4;
+  const cx = tray ? (tray.minX + tray.maxX) / 2 : (bounds.minX + bounds.maxX) / 2;
+  const cz = tray ? (tray.minZ + tray.maxZ) / 2 : (bounds.minZ + bounds.maxZ) / 2;
+  const tableTop = tray ? tray.floorY - tray.thickness : bounds.minY - 0.22;
+  const tableW = width + 1.5;
+  const tableD = depth + 1.7;
+  const tableThick = 0.1;
+
+  const table = boxMesh([tableW, tableThick, tableD], materials.table);
+  fitBoxUVs(table, [tableW, tableThick, tableD]);
+  table.position.set(cx, tableTop - tableThick / 2, cz);
+  group.add(table);
+
+  const apron = boxMesh([tableW + 0.08, 0.16, tableD + 0.08], materials.table);
+  fitBoxUVs(apron, [tableW + 0.08, 0.16, tableD + 0.08]);
+  apron.position.set(cx, tableTop - tableThick - 0.08, cz);
+  group.add(apron);
+
+  const legH = 1.15;
+  const legY = tableTop - tableThick - 0.16 - legH / 2;
+  const insetX = tableW / 2 - 0.22;
+  const insetZ = tableD / 2 - 0.22;
+  for (const [lx, lz] of [
+    [cx - insetX, cz - insetZ],
+    [cx + insetX, cz - insetZ],
+    [cx - insetX, cz + insetZ],
+    [cx + insetX, cz + insetZ],
+  ] as Array<[number, number]>) {
+    const leg = boxMesh([0.12, legH, 0.12], materials.table);
+    fitBoxUVs(leg, [0.12, legH, 0.12]);
+    leg.position.set(lx, legY, lz);
+    group.add(leg);
+  }
+}
+
+function courseBounds(level: LevelDefinition): {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+} {
+  let minX = level.spawn[0];
+  let maxX = level.spawn[0];
+  let minY = level.spawn[1];
+  let maxY = level.spawn[1];
+  let minZ = level.spawn[2];
+  let maxZ = level.spawn[2];
+  const grow = (x: number, y: number, z: number, rx: number, ry: number, rz: number) => {
+    minX = Math.min(minX, x - rx);
+    maxX = Math.max(maxX, x + rx);
+    minY = Math.min(minY, y - ry);
+    maxY = Math.max(maxY, y + ry);
+    minZ = Math.min(minZ, z - rz);
+    maxZ = Math.max(maxZ, z + rz);
+  };
+  grow(level.goal.position[0], level.goal.position[1], level.goal.position[2], level.goal.radius, 0.2, level.goal.radius);
+  const growBox = (position: Vec3, size: Vec3, rotationDeg: Vec3) => {
+    const quat = new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(rotationDeg[0] * DEG, rotationDeg[1] * DEG, rotationDeg[2] * DEG),
+    );
+    const corner = new THREE.Vector3();
+    for (const x of [-0.5, 0.5]) {
+      for (const y of [-0.5, 0.5]) {
+        for (const z of [-0.5, 0.5]) {
+          corner.set(size[0] * x, size[1] * y, size[2] * z).applyQuaternion(quat);
+          grow(position[0] + corner.x, position[1] + corner.y, position[2] + corner.z, 0, 0, 0);
+        }
+      }
+    }
+  };
+  for (const piece of level.pieces) {
+    switch (piece.type) {
+      case "box":
+      case "strip":
+      case "wall":
+        growBox(piece.position, piece.size, piece.rotationDeg ?? [0, 0, 0]);
+        break;
+      case "ramp":
+        growBox(piece.position, piece.size, [piece.pitchDeg, piece.yawDeg ?? 0, 0]);
+        break;
+      case "boost":
+      case "gravity":
+        growBox(piece.position, piece.size, [0, piece.type === "boost" ? piece.yawDeg ?? 0 : 0, 0]);
+        break;
+      case "tightrope":
+        growBox(piece.position, [piece.radius * 2, piece.radius * 2, piece.length], [90, piece.yawDeg ?? 0, 0]);
+        break;
+      case "loop":
+        grow(
+          piece.center[0],
+          piece.center[1],
+          piece.center[2],
+          piece.width,
+          piece.radius + (piece.thickness ?? 0.22),
+          piece.radius + (piece.thickness ?? 0.22),
+        );
+        break;
+      case "hazard": {
+        if (piece.radius) grow(piece.position[0], piece.position[1], piece.position[2], piece.radius, piece.radius, piece.radius);
+        else growBox(piece.position, piece.size ?? [0.6, 0.6, 0.6], [0, 0, 0]);
+        break;
+      }
+      case "goal":
+        break;
+    }
+  }
+  return { minX, maxX, minY, maxY, minZ, maxZ };
+}
+
 function boxMesh(size: Vec3, material: THREE.Material): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
+}
+
+function fitBoxUVs(mesh: THREE.Mesh, size: Vec3): void {
+  const uv = mesh.geometry.getAttribute("uv");
+  const faces: Array<[number, number]> = [
+    [size[2], size[1]],
+    [size[2], size[1]],
+    [size[0], size[2]],
+    [size[0], size[2]],
+    [size[0], size[1]],
+    [size[0], size[1]],
+  ];
+  for (let face = 0; face < 6; face++) {
+    const [su, sv] = faces[face];
+    for (let i = 0; i < 4; i++) {
+      const index = face * 4 + i;
+      uv.setXY(index, uv.getX(index) * (su / METERS_PER_TILE), uv.getY(index) * (sv / METERS_PER_TILE));
+    }
+  }
+  uv.needsUpdate = true;
 }
 
 function applyTransform(mesh: THREE.Object3D, position: Vec3, rotationDeg: Vec3): THREE.Quaternion {
