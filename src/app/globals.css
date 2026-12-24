@@ -259,6 +259,10 @@ button.secondary, .level-pick {
   backdrop-filter: blur(12px);
 }
 
+.hat-rack[hidden] {
+  pointer-events: none;
+}
+
 .hat-list {
   display: flex;
   flex-wrap: wrap;
@@ -332,8 +336,14 @@ ol {
 .status { min-height: 1.2em; margin: 10px 0 0 !important; }
 
 .start-card {
-  width: min(280px, 100%);
+  width: min(320px, 100%);
   text-align: center;
+}
+
+.start-card ol {
+  text-align: left;
+  max-height: min(28vh, 220px);
+  overflow: auto;
 }
 
 .start-card [data-primary] {

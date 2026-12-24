@@ -44,6 +44,7 @@ import { bindStartMenu } from "./startMenu";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
 import { bindViewport, lockPlayfieldGestures, readViewportSize } from "./viewport";
+import { listClientScores, listTopClientScores, saveClientScore } from "@/lib/clientScores";
 
 const FAIL_HOLD_MS = 1600;
 
@@ -90,7 +91,7 @@ export function startGame(root: HTMLElement): () => void {
   async function boot(): Promise<void> {
     await RAPIER.init();
     if (disposed) return;
-    launch(FIRST_LEVEL, true);
+    launch(FIRST_LEVEL, false);
   }
 
   function launch(levelId: number, autoStart: boolean, dropIn = false, keepScore = false): void {
@@ -295,6 +296,7 @@ function run(
     renderFail(ui, phase === "respawning" ? { reason: failReason, lives, levelId: level.id } : null);
     if (phase === "title" || phase === "levelselect") {
       renderStartCard(ui);
+      void refreshBoard(true);
     } else if (phase === "won") {
       hideStartMenu();
       ui.menuBtn.hidden = true;
@@ -309,14 +311,17 @@ function run(
       hideStartMenu();
       ui.menuBtn.hidden = true;
       renderGameOver(ui, { levelId: level.id, score: session.score });
-      void refreshBoard();
+      void refreshBoard(false);
     } else {
       hideStartMenu();
       ui.menuBtn.hidden = true;
       hideResultOverlay(ui);
     }
-    hatRack.root.hidden = phase === "boot";
-    hatRack.refresh(progress, onEquipHat, phase === "won" ? unlockedThisWin : []);
+    const hatsOnMenu = phase === "title" || phase === "levelselect";
+    hatRack.root.hidden = !hatsOnMenu;
+    hatRack.root.inert = !hatsOnMenu;
+    hatRack.root.setAttribute("aria-hidden", hatsOnMenu ? "false" : "true");
+    if (hatsOnMenu) hatRack.refresh(progress, onEquipHat);
     syncHud();
   };
 
@@ -442,6 +447,7 @@ function run(
     input.start();
     input.calibrate();
     persistProgress(recordLevelStart(level.id));
+    session.motionSettled = true;
     lives = level.lives;
     timeLeft = level.timeLimitSec;
     resetBall();
@@ -487,14 +493,18 @@ function run(
   ui.primary.onclick = () => {
     audio.unlockFromGesture();
     audio.playMenu();
-    if (phase === "title" || phase === "won" || phase === "gameover") {
+    if (phase === "won" || phase === "gameover") {
+      options.onRequestLevel(FIRST_LEVEL, false);
+      return;
+    }
+    if (phase === "title") {
       void startRun();
     }
   };
 
   ui.menuBtn.onclick = () => {
     audio.playMenu();
-    if (phase === "won" || phase === "gameover") options.onRequestLevel(FIRST_LEVEL, true);
+    if (phase === "won" || phase === "gameover") options.onRequestLevel(FIRST_LEVEL, false);
   };
 
   ui.form.onsubmit = (event) => {
@@ -505,20 +515,19 @@ function run(
     if (savingScore || phase !== "gameover") return;
     savingScore = true;
     try {
-      const response = await fetch("/api/scores", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        cache: "no-store",
-        body: JSON.stringify({
-          name: scoreName(),
-          score: session.score,
-          level: level.id,
-          timeMs: Math.round(elapsed * 1000),
-          lives: 0,
-        }),
+      const result = await saveClientScore({
+        name: scoreName(),
+        score: session.score,
+        level: level.id,
+        timeMs: Math.round(elapsed * 1000),
+        lives: 0,
       });
-      if (!response.ok) return;
-      await refreshBoard();
+      if (!result.ok) return;
+      await refreshBoard(false);
+      if (result.source === "device") {
+        ui.status.hidden = false;
+        ui.status.textContent = "Scores are saved on this device. GitHub Pages cannot run the score server.";
+      }
     } catch {
       return;
     } finally {
@@ -526,17 +535,18 @@ function run(
     }
   }
 
-  async function refreshBoard(): Promise<void> {
+  async function refreshBoard(topScores: boolean): Promise<void> {
     try {
-      const response = await fetch(`/api/scores?level=${level.id}`, { cache: "no-store" });
-      const payload = await readJson(response);
+      const board = topScores ? await listTopClientScores() : await listClientScores(level.id);
       ui.board.replaceChildren();
-      if (!response.ok) return;
-      const scores = Array.isArray(payload.scores) ? payload.scores : [];
-      for (const row of scores) {
+      for (const row of board.scores) {
         const item = document.createElement("li");
-        item.textContent = String(row.score);
+        item.textContent = `${row.name} ${row.score}`;
         ui.board.appendChild(item);
+      }
+      if (board.note && (phase === "title" || phase === "gameover")) {
+        ui.status.hidden = false;
+        ui.status.textContent = board.note;
       }
     } catch {
       ui.board.replaceChildren();
@@ -598,7 +608,9 @@ function run(
     const holeDz = pos.z - level.goal.position[2];
     const insideHole = Math.hypot(holeDx, holeDz) < level.goal.radius;
     if (!holeEntered && insideHole && pos.y < level.goal.position[1] + BALL_RADIUS + 0.06) enterHole();
-    const trayFloor = Math.min(level.killY, built.mazeFloorY - 0.4);
+    // Tray floor catch: ball rest height is floorY + radius, which sits above killY.
+    // floorY + 0.52 matches the earlier working check and stays below every course and loop.
+    const trayFloor = level.tray ? level.tray.floorY + 0.52 : Math.min(level.killY, built.mazeFloorY - 0.4);
     if (!holeEntered && !insideHole && pos.y < trayFloor) loseLife("Fell off the course.");
   };
 
@@ -799,20 +811,6 @@ function run(
     pmrem.dispose();
     renderer.dispose();
   };
-}
-
-async function readJson(response: Response): Promise<{
-  error?: string;
-  scores?: { name: string; score: number }[];
-}> {
-  try {
-    return (await response.json()) as {
-      error?: string;
-      scores?: { name: string; score: number }[];
-    };
-  } catch {
-    return {};
-  }
 }
 
 function scoreName(): string {

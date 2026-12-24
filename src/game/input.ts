@@ -137,7 +137,8 @@ export class TiltInput {
     const span = Math.sin(max) || 1;
     return {
       x: deadzone(clamp(Math.sin(dGamma) / span, -1, 1), 0.035) * this.tiltGain,
-      z: deadzone(clamp(Math.sin(dBeta) / span, -1, 1), 0.035) * this.tiltGain,
+      // Forward phone tilt decreases beta on iPhone. Negate so that rolls the ball down the course (−Z).
+      z: -deadzone(clamp(Math.sin(dBeta) / span, -1, 1), 0.035) * this.tiltGain,
       source: "gyro",
     };
   }

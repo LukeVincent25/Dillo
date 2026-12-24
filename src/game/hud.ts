@@ -192,7 +192,7 @@ export function renderStartCard(hud: GameHud): void {
   hud.levelsBack.hidden = true;
   hud.menuBtn.hidden = true;
   hud.form.hidden = true;
-  hud.board.hidden = true;
+  hud.board.hidden = false;
   hud.status.hidden = true;
   hud.primary.hidden = false;
   hud.primary.textContent = "Start";

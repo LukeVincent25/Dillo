@@ -62,6 +62,8 @@ export function mountHatRack(host: HTMLElement): HatRack {
   root.className = "hat-rack";
   root.dataset.hatRack = "";
   root.hidden = true;
+  root.inert = true;
+  root.setAttribute("aria-hidden", "true");
   root.innerHTML = `<div class="hat-list" data-hat-list></div>`;
   const list = root.querySelector("[data-hat-list]") as HTMLElement;
   host.appendChild(root);
