@@ -34,6 +34,15 @@ async function requestIosMotionAccess(): Promise<boolean> {
   }
 }
 
+export function motionPermissionRequired(): boolean {
+  const orientationApi = permissionApi(window.DeviceOrientationEvent);
+  const motionApi = permissionApi(window.DeviceMotionEvent);
+  return (
+    typeof orientationApi?.requestPermission === "function" ||
+    typeof motionApi?.requestPermission === "function"
+  );
+}
+
 export class TiltInput {
   readonly dev: boolean;
   private beta0: number | null = null;
@@ -44,6 +53,7 @@ export class TiltInput {
   private filteredGamma = 0;
   private primedFilter = false;
   private gotGyro = false;
+  private lastOrientationAt = 0;
   private devX = 0;
   private devZ = 0;
   private tiltDegrees: number;
@@ -57,21 +67,28 @@ export class TiltInput {
   }
 
   async requestPermission(): Promise<boolean> {
-    if (typeof window.DeviceOrientationEvent === "undefined") return false;
     if (!window.isSecureContext) return false;
+    if (typeof window.DeviceOrientationEvent === "undefined" && typeof window.DeviceMotionEvent === "undefined") {
+      return false;
+    }
     return requestIosMotionAccess();
   }
 
   start(): void {
     if (this.listening) return;
     this.listening = true;
-    window.addEventListener("deviceorientation", this.onOrientation, { capture: true, passive: true });
+    const opts: AddEventListenerOptions = { capture: true, passive: true };
+    window.addEventListener("deviceorientation", this.onOrientation, opts);
+    window.addEventListener("deviceorientationabsolute", this.onOrientation, opts);
+    window.addEventListener("devicemotion", this.onMotion, opts);
     if (this.dev) window.addEventListener("keydown", this.onKey);
     if (this.dev) window.addEventListener("keyup", this.onKeyUp);
   }
 
   stop(): void {
     window.removeEventListener("deviceorientation", this.onOrientation, true);
+    window.removeEventListener("deviceorientationabsolute", this.onOrientation, true);
+    window.removeEventListener("devicemotion", this.onMotion, true);
     window.removeEventListener("keydown", this.onKey);
     window.removeEventListener("keyup", this.onKeyUp);
     this.listening = false;
@@ -126,20 +143,36 @@ export class TiltInput {
   }
 
   private onOrientation = (event: DeviceOrientationEvent): void => {
-    if (event.beta === null || event.gamma === null) return;
-    this.beta = event.beta;
-    this.gamma = event.gamma;
+    const beta = event.beta ?? (this.gotGyro ? this.beta : null);
+    const gamma = event.gamma ?? (this.gotGyro ? this.gamma : null);
+    if (beta === null || gamma === null) return;
+    this.lastOrientationAt = performance.now();
+    this.applyAngles(beta, gamma);
+  };
+
+  private onMotion = (event: DeviceMotionEvent): void => {
+    if (performance.now() - this.lastOrientationAt < 400) return;
+    const gravity = event.accelerationIncludingGravity;
+    if (!gravity || gravity.x === null || gravity.y === null || gravity.z === null) return;
+    const beta = (Math.atan2(gravity.y, gravity.z) * 180) / Math.PI;
+    const gamma = (Math.atan2(-gravity.x, Math.hypot(gravity.y, gravity.z)) * 180) / Math.PI;
+    this.applyAngles(beta, gamma);
+  };
+
+  private applyAngles(beta: number, gamma: number): void {
+    this.beta = beta;
+    this.gamma = gamma;
     if (!this.primedFilter) {
-      this.filteredBeta = event.beta;
-      this.filteredGamma = event.gamma;
+      this.filteredBeta = beta;
+      this.filteredGamma = gamma;
       this.primedFilter = true;
     } else {
-      this.filteredBeta += (event.beta - this.filteredBeta) * 0.28;
-      this.filteredGamma += (event.gamma - this.filteredGamma) * 0.28;
+      this.filteredBeta += (beta - this.filteredBeta) * 0.28;
+      this.filteredGamma += (gamma - this.filteredGamma) * 0.28;
     }
     this.gotGyro = true;
     if (this.beta0 === null || this.gamma0 === null) this.calibrate();
-  };
+  }
 
   private keys = new Set<string>();
 

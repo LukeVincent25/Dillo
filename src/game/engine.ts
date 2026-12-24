@@ -15,7 +15,7 @@ import {
   renderWin,
   type GameHud,
 } from "./hud";
-import { TiltInput } from "./input";
+import { motionPermissionRequired, TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
 import { createRoomTexture } from "./textures";
@@ -213,7 +213,7 @@ function run(
     audio.unlockFromGesture();
     musicArmed = true;
     if (holdingMotion) {
-      if (event.type !== "touchstart") void releaseMotionHold();
+      void releaseMotionHold();
       return;
     }
     if (phase === "playing") audio.setMusicPlaying(true);
@@ -227,6 +227,7 @@ function run(
   window.addEventListener("pointerdown", hearGesture);
   window.addEventListener("keydown", hearGesture);
   window.addEventListener("touchstart", hearGesture, { passive: true });
+  window.addEventListener("touchend", hearGesture, { passive: true });
 
   let phase: GamePhase = "title";
   let lives = level.lives;
@@ -400,10 +401,7 @@ function run(
     options.onRequestLevel(nextLevelId, true);
   };
 
-  const needsMotionTap = () => {
-    const orientationApi = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
-    return typeof orientationApi?.requestPermission === "function";
-  };
+  const needsMotionTap = () => motionPermissionRequired();
 
   const holdForMotionTap = () => {
     holdingMotion = true;
@@ -412,7 +410,8 @@ function run(
     timeLeft = level.timeLimitSec;
     resetBall();
     failReason = "";
-    ui.playStatus.textContent = "";
+    ui.playStatus.hidden = false;
+    ui.playStatus.textContent = "Tap";
     ui.overlay.hidden = true;
     setPhase("boot");
   };
@@ -447,6 +446,7 @@ function run(
     timeLeft = level.timeLimitSec;
     resetBall();
     failReason = "";
+    ui.playStatus.hidden = true;
     ui.playStatus.textContent = "";
     setPhase("playing");
     window.clearTimeout(gyroWatch);
@@ -789,6 +789,7 @@ function run(
     window.removeEventListener("pointerdown", hearGesture);
     window.removeEventListener("keydown", hearGesture);
     window.removeEventListener("touchstart", hearGesture);
+    window.removeEventListener("touchend", hearGesture);
     audio.dispose();
     input.stop();
     events.free();
@@ -826,12 +827,11 @@ function scoreName(): string {
 
 function chaseCamera(
   level: LevelDefinition,
-  view: { width: number; height: number },
+  _view: { width: number; height: number },
 ): { distance: number; height: number } {
-  const portrait = view.height > view.width;
   return {
-    distance: (level.camera?.distance ?? 5.1) + (portrait ? 2.2 : 0.5),
-    height: (level.camera?.height ?? 2.35) + (portrait ? 5.2 : 0.8),
+    distance: level.camera?.distance ?? 5.1,
+    height: level.camera?.height ?? 2.35,
   };
 }
 
@@ -843,51 +843,8 @@ function placeChaseCamera(
   pos: { x: number; y: number; z: number },
 ): void {
   const chase = chaseCamera(level, view);
-  const distance = clearChaseDistance(level, pos, chase.distance);
-  camPos.set(pos.x * 0.35, pos.y + chase.height, pos.z + distance);
-
-  const fromStart = Math.hypot(pos.x - level.spawn[0], pos.z - level.spawn[2]);
-  const startBlend = Math.max(0, 1 - fromStart / 1.6);
-  look.set(pos.x, pos.y + 0.05 + startBlend * 0.28, pos.z - (2.8 - startBlend * 0.55));
-}
-
-function clearChaseDistance(
-  level: LevelDefinition,
-  pos: { x: number; y: number; z: number },
-  desiredDistance: number,
-): number {
-  const desiredCamZ = pos.z + desiredDistance;
-  let camZ = desiredCamZ;
-  const considerBack = (frontZ: number, top: number, minX: number, maxX: number, minTop = 0.95) => {
-    if (top < minTop) return;
-    if (pos.x < minX - 0.35 || pos.x > maxX + 0.35) return;
-    if (frontZ <= pos.z + 0.5 || frontZ >= desiredCamZ) return;
-    camZ = Math.min(camZ, frontZ - 0.3);
-  };
-
-  if (level.tray) {
-    considerBack(
-      level.tray.maxZ,
-      level.tray.floorY + level.tray.rimHeight,
-      level.tray.minX,
-      level.tray.maxX,
-      Number.NEGATIVE_INFINITY,
-    );
-  }
-
-  for (const piece of level.pieces) {
-    if (piece.type !== "wall" && piece.type !== "box") continue;
-    const halfX = piece.size[0] / 2;
-    const halfZ = piece.size[2] / 2;
-    considerBack(
-      piece.position[2] - halfZ,
-      piece.position[1] + piece.size[1] / 2,
-      piece.position[0] - halfX,
-      piece.position[0] + halfX,
-    );
-  }
-
-  return Math.max(1.65, Math.min(desiredDistance, camZ - pos.z));
+  camPos.set(pos.x * 0.35, pos.y + chase.height, pos.z + chase.distance);
+  look.set(pos.x, pos.y + 0.2, pos.z - 2.4);
 }
 
 function addRoomWall(scene: THREE.Scene, level: LevelDefinition): void {
