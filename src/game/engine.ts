@@ -15,6 +15,16 @@ import {
   renderWin,
   type GameHud,
 } from "./hud";
+import {
+  applyBoardVisualTilt,
+  boardTiltTarget,
+  buildCoursePath,
+  courseHeadingAt,
+  placeChaseCamera,
+  smoothBoardTilt,
+  tiltToWorld,
+  updateChaseHeading,
+} from "./chase";
 import { motionPermissionRequired, TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
@@ -181,7 +191,13 @@ function run(
   const world = new RAPIER.World({ x: 0, y: -(level.tuning?.gravity ?? 18), z: 0 });
   configureWorld(world);
   const built = buildLevel(level, world, materials);
-  scene.add(built.group);
+  const boardRoot = new THREE.Group();
+  boardRoot.name = "board-tilt";
+  const boardInner = new THREE.Group();
+  boardInner.name = "board-inner";
+  boardInner.add(built.group);
+  boardRoot.add(boardInner);
+  scene.add(boardRoot);
   addRoomWall(scene, level);
 
   const { body: ballBody, collider: ballCollider } = createArmadilloBody(world, {
@@ -258,6 +274,11 @@ function run(
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
   const sunOffset = sun.clone().multiplyScalar(26);
+  const tiltPivot = new THREE.Vector3(level.spawn[0], level.spawn[1], level.spawn[2]);
+  const coursePath = buildCoursePath(level);
+  let headingYaw = courseHeadingAt(coursePath, { x: level.spawn[0], z: level.spawn[2] });
+  let boardTilt = { x: 0, z: 0 };
+  let lastWorldTilt = { x: 0, z: 0 };
 
   const nextLevelReady = () => {
     const nextId = level.id + 1;
@@ -338,11 +359,23 @@ function run(
     winTimer = 0;
     advancing = false;
     blastPeak = Number.NEGATIVE_INFINITY;
-    placeChaseCamera(camPos, look, level, readViewportSize(), {
-      x: level.spawn[0],
-      y: level.spawn[1],
-      z: level.spawn[2],
-    });
+    headingYaw = courseHeadingAt(coursePath, { x: level.spawn[0], z: level.spawn[2] });
+    boardTilt = { x: 0, z: 0 };
+    lastWorldTilt = { x: 0, z: 0 };
+    tiltPivot.set(level.spawn[0], level.spawn[1], level.spawn[2]);
+    applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
+    placeChaseCamera(
+      camPos,
+      look,
+      level,
+      {
+        x: level.spawn[0],
+        y: level.spawn[1],
+        z: level.spawn[2],
+      },
+      headingYaw,
+      boardTilt,
+    );
     camera.position.copy(camPos);
     camera.lookAt(look);
   };
@@ -690,10 +723,11 @@ function run(
         loseLife("Time ran out.");
       }
       const tilt = holeEntered ? { x: 0, z: 0 } : input.sample();
+      lastWorldTilt = tiltToWorld(tilt.x, tilt.z, headingYaw);
       accumulator += dt;
       let steps = 0;
       while (accumulator >= FIXED_DT && steps < 15) {
-        stepPhysics(tilt.x, tilt.z);
+        stepPhysics(lastWorldTilt.x, lastWorldTilt.z);
         accumulator -= FIXED_DT;
         steps++;
       }
@@ -707,6 +741,7 @@ function run(
       audio.setRolling(rollingSpeed, grounded && !holeEntered);
       audio.setMusicPlaying(musicArmed && !paused);
     } else {
+      lastWorldTilt = { x: 0, z: 0 };
       audio.setRolling(0, false);
       audio.setMusicPlaying(false);
     }
@@ -716,7 +751,15 @@ function run(
     armadillo.position.set(pos.x, pos.y, pos.z);
     armadillo.quaternion.set(rot.x, rot.y, rot.z, rot.w);
 
-    placeChaseCamera(camPos, look, level, readViewportSize(), pos);
+    const trayFloor = level.tray ? level.tray.floorY + 0.52 : Math.min(level.killY, built.mazeFloorY - 0.4);
+    if (pos.y >= trayFloor) tiltPivot.set(pos.x, pos.y, pos.z);
+    else tiltPivot.set(pos.x, tiltPivot.y, pos.z);
+    const vel = ballBody.linvel();
+    headingYaw = updateChaseHeading(headingYaw, coursePath, pos, vel.x, vel.z, dt);
+    boardTilt = smoothBoardTilt(boardTilt, boardTiltTarget(lastWorldTilt, level.tuning?.tiltDegrees ?? 24), dt);
+    applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
+
+    placeChaseCamera(camPos, look, level, pos, headingYaw, boardTilt);
     const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.pow(0.0008, dt);
     camera.position.lerp(camPos, follow);
     camera.lookAt(look);
@@ -726,11 +769,19 @@ function run(
     renderer.render(scene, camera);
   };
 
-  placeChaseCamera(camPos, look, level, bootView, {
-    x: level.spawn[0],
-    y: level.spawn[1],
-    z: level.spawn[2],
-  });
+  applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
+  placeChaseCamera(
+    camPos,
+    look,
+    level,
+    {
+      x: level.spawn[0],
+      y: level.spawn[1],
+      z: level.spawn[2],
+    },
+    headingYaw,
+    boardTilt,
+  );
   camera.position.copy(camPos);
   camera.lookAt(look);
   if (options.autoStart && needsMotionTap() && !session.motionSettled) holdForMotionTap();
@@ -786,6 +837,11 @@ function run(
           blasting,
           audioReady: audio.ready,
           musicActive: audio.musicActive,
+          headingYaw,
+          camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+          look: { x: look.x, y: look.y, z: look.z },
+          boardTilt: { x: boardTilt.x, z: boardTilt.z },
+          worldTilt: { ...lastWorldTilt },
         };
       },
     };
@@ -821,28 +877,6 @@ function scoreName(): string {
     /* Private mode can block storage. */
   }
   return "Dillo";
-}
-
-function chaseCamera(
-  level: LevelDefinition,
-  _view: { width: number; height: number },
-): { distance: number; height: number } {
-  return {
-    distance: level.camera?.distance ?? 5.1,
-    height: level.camera?.height ?? 2.35,
-  };
-}
-
-function placeChaseCamera(
-  camPos: THREE.Vector3,
-  look: THREE.Vector3,
-  level: LevelDefinition,
-  view: { width: number; height: number },
-  pos: { x: number; y: number; z: number },
-): void {
-  const chase = chaseCamera(level, view);
-  camPos.set(pos.x * 0.35, pos.y + chase.height, pos.z + chase.distance);
-  look.set(pos.x, pos.y + 0.2, pos.z - 2.4);
 }
 
 function addRoomWall(scene: THREE.Scene, level: LevelDefinition): void {
