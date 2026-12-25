@@ -355,6 +355,7 @@ function run(
     if (reason === "Fell off the course.") audio.playFall();
     else audio.playImpact(0.85);
     audio.setRolling(0, false);
+    audio.setAir(0, false);
     if (lives <= 0) {
       lives = 0;
       elapsed = level.timeLimitSec - timeLeft;
@@ -639,6 +640,7 @@ function run(
     );
     ballBody.setLinvel({ x: 0, y: speed, z: 0 }, true);
     ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    audio.playFlight();
     ui.playStatus.textContent = "";
   };
 
@@ -700,14 +702,17 @@ function run(
       syncHud();
       const rollingVel = ballBody.linvel();
       const rollingSpeed = Math.hypot(rollingVel.x, rollingVel.z);
+      const airSpeed = Math.hypot(rollingVel.x, rollingVel.y, rollingVel.z);
       let grounded = false;
       world.contactPairsWith(ballCollider, (other) => {
         if (!other.isSensor()) grounded = true;
       });
       audio.setRolling(rollingSpeed, grounded && !holeEntered);
+      audio.setAir(airSpeed, blasting || !grounded);
       audio.setMusicPlaying(musicArmed && !paused);
     } else {
       audio.setRolling(0, false);
+      audio.setAir(0, false);
       audio.setMusicPlaying(false);
     }
 
