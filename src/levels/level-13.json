@@ -8,28 +8,28 @@
     0.72,
     1.95
   ],
-  "killY": -1.1,
+  "killY": -2.69,
   "tuning": {
-    "gravity": 17.324,
-    "tiltDegrees": 20.966,
-    "tiltGain": 0.98,
-    "maxSpeed": 7.645
+    "gravity": 16.91,
+    "tiltDegrees": 22.972,
+    "tiltGain": 0.953,
+    "maxSpeed": 7.417
   },
   "environment": {
-    "fogDensity": 0.009,
-    "sunIntensity": 2.02
+    "fogDensity": 0.008,
+    "sunIntensity": 2.14
   },
   "camera": {
-    "distance": 9.297,
-    "height": 6.49
+    "distance": 9.32,
+    "height": 6.499
   },
   "tray": {
-    "minX": -2.43,
-    "maxX": 2.43,
-    "minZ": -198.84,
+    "minX": -7.442,
+    "maxX": 15.868,
+    "minZ": -199.96,
     "maxZ": 4.32,
-    "floorY": -1.35,
-    "rimHeight": 1.69,
+    "floorY": -2.94,
+    "rimHeight": 3.28,
     "thickness": 0.22
   },
   "goal": {
@@ -37,10 +37,10 @@
     "shape": "hole",
     "position": [
       0,
-      0,
-      -196.26
+      -0.72,
+      -197.2
     ],
-    "radius": 0.56,
+    "radius": 0.587,
     "depth": 1.15,
     "blast": 14
   },
@@ -69,7 +69,7 @@
       "size": [
         0.16,
         0.78,
-        4.2
+        4.16
       ],
       "material": "walnut"
     },
@@ -83,7 +83,7 @@
       "size": [
         0.16,
         0.78,
-        4.2
+        4.16
       ],
       "material": "walnut"
     },
@@ -92,40 +92,136 @@
       "position": [
         0,
         -0.15,
-        -1.44
+        -1.4
       ],
       "size": [
-        3.2,
+        2.86,
         0.3,
-        2.2
+        1.88
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.68,
+        -1.51,
         0.36,
-        -1.44
+        -1.4
       ],
       "size": [
         0.16,
         0.78,
-        2.2
+        1.84
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.68,
+        1.51,
         0.36,
-        -1.44
+        -1.4
       ],
       "size": [
         0.16,
         0.78,
-        2.2
+        1.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "ramp",
+      "position": [
+        0,
+        -0.349,
+        -4.2
+      ],
+      "size": [
+        2.86,
+        0.28,
+        3.903
+      ],
+      "pitchDeg": -6.307,
+      "yawDeg": 0,
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        0.15,
+        -4.2
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.783
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        -6.307,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        0.15,
+        -4.2
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.783
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        -6.307,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -6.9
+      ],
+      "size": [
+        2.86,
+        0.3,
+        1.68
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.06,
+        -6.9
+      ],
+      "size": [
+        0.16,
+        0.78,
+        1.64
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.06,
+        -6.9
+      ],
+      "size": [
+        0.16,
+        0.78,
+        1.64
       ],
       "material": "walnut"
     },
@@ -133,111 +229,2365 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -5.74
+        -0.57,
+        -9.23
       ],
       "size": [
-        3.6,
+        2.86,
         0.3,
-        6.2
+        3.14
       ],
       "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.06,
+        -9.23
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.1
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.06,
+        -9.23
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.1
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -10.76
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        3.206,
+        -0.57,
+        -10.76
+      ],
+      "size": [
+        1.814,
+        0.3,
+        3.48
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        4.906,
+        -0.57,
+        -10.76
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        4.906,
+        -0.57,
+        -13.796
+      ],
+      "size": [
+        2.86,
+        0.3,
+        3.14
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        3.396,
+        -0.06,
+        -13.796
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.1
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        6.416,
+        -0.06,
+        -13.796
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.1
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        4.906,
+        -0.57,
+        -15.326
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        1.7,
+        -0.57,
+        -15.326
+      ],
+      "size": [
+        1.814,
+        0.3,
+        3.48
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -15.326
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.06,
+        -13.72
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.06,
+        -15.326
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -18.192
+      ],
+      "size": [
+        2.86,
+        0.3,
+        2.8
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.06,
+        -18.192
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.76
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.06,
+        -18.192
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.76
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "hazard",
+      "position": [
+        0.55,
+        -0.14,
+        -18.152
+      ],
+      "radius": 0.28
     },
     {
       "type": "boost",
       "position": [
         0,
-        0.05,
-        -4.54
+        -0.37,
+        -18.852
       ],
       "size": [
-        1.2,
+        1.35,
         0.08,
-        0.9
+        1.05
       ],
       "direction": [
-        1,
-        0.04,
-        -0.3
+        0,
+        0.12,
+        -1
       ],
-      "strength": 3.2
+      "strength": 5.98,
+      "yawDeg": 0
     },
     {
-      "type": "boost",
+      "type": "strip",
       "position": [
-        0.3,
-        0.05,
-        -7.04
+        0,
+        -0.57,
+        -21.552
       ],
       "size": [
-        1.2,
-        0.08,
-        0.9
+        1.814,
+        0.3,
+        4.08
       ],
-      "direction": [
-        -1,
-        0.04,
-        -0.25
-      ],
-      "strength": 3.4
-    },
-    {
-      "type": "hazard",
-      "position": [
-        -1.4,
-        0.26,
-        -5.74
-      ],
-      "radius": 0.3
-    },
-    {
-      "type": "hazard",
-      "position": [
-        1.4,
-        0.26,
-        -7.24
-      ],
-      "radius": 0.3
+      "material": "walnut"
     },
     {
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -9.98
+        -0.57,
+        -25.652
       ],
       "size": [
-        2.8,
+        2.86,
         0.3,
-        2.4
+        4.28
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.48,
-        0.36,
-        -9.98
+        -1.51,
+        -0.06,
+        -25.652
       ],
       "size": [
         0.16,
         0.78,
-        2.4
+        4.24
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.48,
-        0.36,
-        -9.98
+        1.51,
+        -0.06,
+        -25.652
       ],
       "size": [
         0.16,
         0.78,
-        2.4
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -27.752
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        3.606,
+        -0.57,
+        -27.752
+      ],
+      "size": [
+        1.814,
+        0.3,
+        4.28
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        5.706,
+        -0.57,
+        -27.752
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.706,
+        -0.06,
+        -26.146
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        7.312,
+        -0.06,
+        -27.752
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        5.706,
+        -0.57,
+        -31.658
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        4.196,
+        -0.06,
+        -31.658
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        7.216,
+        -0.06,
+        -31.658
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        5.706,
+        -0.57,
+        -34.058
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.706,
+        -0.06,
+        -35.664
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        7.312,
+        -0.06,
+        -34.058
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        2.1,
+        -0.57,
+        -34.058
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.28
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        2.1,
+        -0.06,
+        -32.548
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        2.1,
+        -0.06,
+        -35.568
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -34.058
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.06,
+        -32.452
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.06,
+        -34.058
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -36.711
+      ],
+      "size": [
+        2.86,
+        0.3,
+        2.375
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.06,
+        -36.711
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.06,
+        -36.711
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -37.859
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        2.781,
+        -0.57,
+        -37.859
+      ],
+      "size": [
+        1.814,
+        0.3,
+        2.63
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        4.056,
+        -0.57,
+        -37.859
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        4.056,
+        -0.57,
+        -40.512
+      ],
+      "size": [
+        2.86,
+        0.3,
+        2.375
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        2.546,
+        -0.06,
+        -40.512
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.566,
+        -0.06,
+        -40.512
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        4.056,
+        -0.57,
+        -41.66
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        1.275,
+        -0.57,
+        -41.66
+      ],
+      "size": [
+        1.814,
+        0.3,
+        2.63
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -41.66
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.06,
+        -40.054
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.06,
+        -41.66
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.57,
+        -44.186
+      ],
+      "size": [
+        2.86,
+        0.3,
+        2.12
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.06,
+        -44.186
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.08
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.06,
+        -44.186
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.08
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "ramp",
+      "position": [
+        0,
+        -0.71,
+        -47.106
+      ],
+      "size": [
+        2.86,
+        0.28,
+        3.892
+      ],
+      "pitchDeg": -4.514,
+      "yawDeg": 0,
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.21,
+        -47.106
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.772
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        -4.514,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.21,
+        -47.106
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.772
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        -4.514,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "strip",
+      "position": [
+        0,
+        -0.87,
+        -50.406
+      ],
+      "size": [
+        1.814,
+        0.3,
+        2.88
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -52.556
+      ],
+      "size": [
+        2.86,
+        0.3,
+        1.58
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -52.556
+      ],
+      "size": [
+        0.16,
+        0.78,
+        1.54
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -52.556
+      ],
+      "size": [
+        0.16,
+        0.78,
+        1.54
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "tightrope",
+      "position": [
+        0,
+        -1.205,
+        -55.656
+      ],
+      "length": 4.7,
+      "radius": 0.485,
+      "yawDeg": 0,
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -58.856
+      ],
+      "size": [
+        2.86,
+        0.3,
+        1.78
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -58.856
+      ],
+      "size": [
+        0.16,
+        0.78,
+        1.74
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -58.856
+      ],
+      "size": [
+        0.16,
+        0.78,
+        1.74
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -61.606
+      ],
+      "size": [
+        2.86,
+        0.3,
+        3.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -61.606
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -61.606
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -63.506
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        3.306,
+        -0.87,
+        -63.506
+      ],
+      "size": [
+        1.814,
+        0.3,
+        3.68
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        5.106,
+        -0.87,
+        -63.506
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.106,
+        -0.36,
+        -61.9
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        6.712,
+        -0.36,
+        -63.506
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        5.106,
+        -0.87,
+        -67.412
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        3.596,
+        -0.36,
+        -67.412
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        6.616,
+        -0.36,
+        -67.412
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        5.106,
+        -0.87,
+        -69.812
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.106,
+        -0.36,
+        -71.418
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        6.712,
+        -0.36,
+        -69.812
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        1.8,
+        -0.87,
+        -69.812
+      ],
+      "size": [
+        2.86,
+        0.3,
+        3.68
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.8,
+        -0.36,
+        -68.302
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.64
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.8,
+        -0.36,
+        -71.322
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.64
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -69.812
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -68.206
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.36,
+        -69.812
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -73.618
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.68
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -73.618
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.64
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -73.618
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.64
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -75.918
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -77.524
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.36,
+        -75.918
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "strip",
+      "position": [
+        4.086,
+        -0.87,
+        -75.918
+      ],
+      "size": [
+        1.814,
+        0.3,
+        5.24
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        6.666,
+        -0.87,
+        -75.918
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        6.666,
+        -0.36,
+        -77.524
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        8.272,
+        -0.36,
+        -75.918
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        6.666,
+        -0.87,
+        -71.712
+      ],
+      "size": [
+        2.86,
+        0.3,
+        5.48
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        8.176,
+        -0.36,
+        -71.712
+      ],
+      "size": [
+        0.16,
+        0.78,
+        5.44
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.156,
+        -0.36,
+        -71.712
+      ],
+      "size": [
+        0.16,
+        0.78,
+        5.44
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        6.666,
+        -0.87,
+        -69.012
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        6.666,
+        -0.36,
+        -67.406
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.06,
+        -0.36,
+        -69.012
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "strip",
+      "position": [
+        10.752,
+        -0.87,
+        -69.012
+      ],
+      "size": [
+        1.814,
+        0.3,
+        5.24
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        13.332,
+        -0.87,
+        -69.012
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        13.332,
+        -0.36,
+        -67.406
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        14.938,
+        -0.36,
+        -69.012
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        13.332,
+        -0.87,
+        -72.718
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.48
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        11.822,
+        -0.36,
+        -72.718
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.44
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        14.842,
+        -0.36,
+        -72.718
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.44
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        13.332,
+        -0.87,
+        -77.318
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        11.822,
+        -0.36,
+        -77.318
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        14.842,
+        -0.36,
+        -77.318
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        13.332,
+        -0.87,
+        -79.718
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        13.332,
+        -0.36,
+        -81.324
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        14.938,
+        -0.36,
+        -79.718
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        5.913,
+        -0.87,
+        -79.718
+      ],
+      "size": [
+        2.86,
+        0.3,
+        11.906
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.913,
+        -0.36,
+        -78.208
+      ],
+      "size": [
+        0.16,
+        0.78,
+        11.866
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.913,
+        -0.36,
+        -81.228
+      ],
+      "size": [
+        0.16,
+        0.78,
+        11.866
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -79.718
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -78.112
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.36,
+        -79.718
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -83.324
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.28
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -83.324
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -83.324
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -85.424
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        3.581,
+        -0.87,
+        -85.424
+      ],
+      "size": [
+        1.814,
+        0.3,
+        4.23
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        5.656,
+        -0.87,
+        -85.424
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.656,
+        -0.36,
+        -83.818
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        7.262,
+        -0.36,
+        -85.424
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        5.656,
+        -0.87,
+        -89.33
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        4.146,
+        -0.36,
+        -89.33
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        7.166,
+        -0.36,
+        -89.33
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        5.656,
+        -0.87,
+        -91.73
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.656,
+        -0.36,
+        -93.336
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        7.262,
+        -0.36,
+        -91.73
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        2.075,
+        -0.87,
+        -91.73
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.23
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        2.075,
+        -0.36,
+        -90.22
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.19
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        2.075,
+        -0.36,
+        -93.24
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.19
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -91.73
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -90.124
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.36,
+        -91.73
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -94.383
+      ],
+      "size": [
+        2.86,
+        0.3,
+        2.375
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -94.383
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -94.383
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -95.531
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        2.781,
+        -0.87,
+        -95.531
+      ],
+      "size": [
+        1.814,
+        0.3,
+        2.63
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        4.056,
+        -0.87,
+        -95.531
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "box",
+      "position": [
+        4.056,
+        -0.87,
+        -98.184
+      ],
+      "size": [
+        2.86,
+        0.3,
+        2.375
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        2.546,
+        -0.36,
+        -98.184
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        5.566,
+        -0.36,
+        -98.184
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.335
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        4.056,
+        -0.87,
+        -99.332
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "strip",
+      "position": [
+        1.275,
+        -0.87,
+        -99.332
+      ],
+      "size": [
+        1.814,
+        0.3,
+        2.63
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -99.332
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -97.726
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.606,
+        -0.36,
+        -99.332
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -101.858
+      ],
+      "size": [
+        2.86,
+        0.3,
+        2.12
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -101.858
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.08
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -101.858
+      ],
+      "size": [
+        0.16,
+        0.78,
+        2.08
       ],
       "material": "walnut"
     },
@@ -245,13 +2595,13 @@
       "type": "strip",
       "position": [
         0,
-        -0.14,
-        -13.64
+        -0.87,
+        -104.478
       ],
       "size": [
-        1.183,
-        0.28,
-        5.2
+        1.814,
+        0.3,
+        3.28
       ],
       "material": "walnut"
     },
@@ -259,55 +2609,341 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -16.68
+        -0.87,
+        -109.278
       ],
       "size": [
-        2.4,
+        2.86,
         0.3,
-        1.2
+        6.48
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -16.68
+        -1.51,
+        -0.36,
+        -109.278
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -16.68
+        1.51,
+        -0.36,
+        -109.278
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -114.578
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.28
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -114.578
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -114.578
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -116.678
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
     },
     {
       "type": "strip",
       "position": [
-        0,
-        -0.14,
-        -19.54
+        -3.206,
+        -0.87,
+        -116.678
       ],
       "size": [
-        1.183,
-        0.28,
-        4.8
+        1.814,
+        0.3,
+        3.48
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -116.678
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -115.072
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -116.678
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -120.584
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.416,
+        -0.36,
+        -120.584
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -3.396,
+        -0.36,
+        -120.584
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -122.984
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -124.59
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -122.984
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.7,
+        -0.87,
+        -122.984
+      ],
+      "size": [
+        2.86,
+        0.3,
+        3.48
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -124.494
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -121.474
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -122.984
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -121.378
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.606,
+        -0.36,
+        -122.984
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
       ],
       "material": "walnut"
     },
@@ -315,55 +2951,341 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -22.38
+        -0.87,
+        -127.69
       ],
       "size": [
-        2.4,
+        2.86,
         0.3,
-        1.2
+        6.48
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -22.38
+        -1.51,
+        -0.36,
+        -127.69
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -22.38
+        1.51,
+        -0.36,
+        -127.69
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -132.99
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.28
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -132.99
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -132.99
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -135.09
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
     },
     {
       "type": "strip",
       "position": [
-        0,
-        -0.14,
-        -25.24
+        -3.206,
+        -0.87,
+        -135.09
       ],
       "size": [
-        1.183,
-        0.28,
-        4.8
+        1.814,
+        0.3,
+        3.48
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -135.09
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -133.484
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -135.09
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -138.996
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.416,
+        -0.36,
+        -138.996
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -3.396,
+        -0.36,
+        -138.996
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -141.396
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -143.002
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -141.396
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.7,
+        -0.87,
+        -141.396
+      ],
+      "size": [
+        2.86,
+        0.3,
+        3.48
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -142.906
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -139.886
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -141.396
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -139.79
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.606,
+        -0.36,
+        -141.396
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
       ],
       "material": "walnut"
     },
@@ -371,55 +3293,341 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -28.08
+        -0.87,
+        -146.102
       ],
       "size": [
-        2.4,
+        2.86,
         0.3,
-        1.2
+        6.48
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -28.08
+        -1.51,
+        -0.36,
+        -146.102
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -28.08
+        1.51,
+        -0.36,
+        -146.102
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -151.402
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.28
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -151.402
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -151.402
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -153.502
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
     },
     {
       "type": "strip",
       "position": [
-        0,
-        -0.14,
-        -30.94
+        -3.206,
+        -0.87,
+        -153.502
       ],
       "size": [
-        1.183,
-        0.28,
-        4.8
+        1.814,
+        0.3,
+        3.48
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -153.502
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -151.896
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -153.502
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -157.408
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.416,
+        -0.36,
+        -157.408
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -3.396,
+        -0.36,
+        -157.408
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -159.808
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -161.414
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -159.808
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.7,
+        -0.87,
+        -159.808
+      ],
+      "size": [
+        2.86,
+        0.3,
+        3.48
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -161.318
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -158.298
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -159.808
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -158.202
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.606,
+        -0.36,
+        -159.808
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
       ],
       "material": "walnut"
     },
@@ -427,55 +3635,341 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -33.78
+        -0.87,
+        -164.514
       ],
       "size": [
-        2.4,
+        2.86,
         0.3,
-        1.2
+        6.48
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -33.78
+        -1.51,
+        -0.36,
+        -164.514
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -33.78
+        1.51,
+        -0.36,
+        -164.514
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -169.814
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.28
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.51,
+        -0.36,
+        -169.814
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.51,
+        -0.36,
+        -169.814
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.24
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -171.914
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
     },
     {
       "type": "strip",
       "position": [
-        0,
-        -0.14,
-        -36.64
+        -3.206,
+        -0.87,
+        -171.914
       ],
       "size": [
-        1.183,
-        0.28,
-        4.8
+        1.814,
+        0.3,
+        3.48
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -171.914
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -170.308
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -171.914
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -175.82
+      ],
+      "size": [
+        2.86,
+        0.3,
+        4.88
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.416,
+        -0.36,
+        -175.82
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -3.396,
+        -0.36,
+        -175.82
+      ],
+      "size": [
+        0.16,
+        0.78,
+        4.84
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -4.906,
+        -0.87,
+        -178.22
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -4.906,
+        -0.36,
+        -179.826
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        -6.512,
+        -0.36,
+        -178.22
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.7,
+        -0.87,
+        -178.22
+      ],
+      "size": [
+        2.86,
+        0.3,
+        3.48
+      ],
+      "material": "oak",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -179.73
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "wall",
+      "position": [
+        -1.7,
+        -0.36,
+        -176.71
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.44
+      ],
+      "material": "walnut",
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.87,
+        -178.22
+      ],
+      "size": [
+        3.052,
+        0.3,
+        3.052
+      ],
+      "material": "oak"
+    },
+    {
+      "type": "wall",
+      "position": [
+        0,
+        -0.36,
+        -176.614
+      ],
+      "size": [
+        3.212,
+        0.78,
+        0.16
+      ],
+      "material": "walnut"
+    },
+    {
+      "type": "wall",
+      "position": [
+        1.606,
+        -0.36,
+        -178.22
+      ],
+      "size": [
+        0.16,
+        0.78,
+        3.212
       ],
       "material": "walnut"
     },
@@ -483,55 +3977,41 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -39.48
+        -0.87,
+        -182.926
       ],
       "size": [
-        2.4,
+        2.86,
         0.3,
-        1.2
+        6.48
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -39.48
+        -1.51,
+        -0.36,
+        -182.926
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        6.44
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -39.48
+        1.51,
+        -0.36,
+        -182.926
       ],
       "size": [
         0.16,
         0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -42.34
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
+        6.44
       ],
       "material": "walnut"
     },
@@ -539,55 +4019,41 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -45.18
+        -0.87,
+        -187.526
       ],
       "size": [
-        2.4,
+        2.86,
         0.3,
-        1.2
+        2.88
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -45.18
+        -1.51,
+        -0.36,
+        -187.526
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        2.84
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -45.18
+        1.51,
+        -0.36,
+        -187.526
       ],
       "size": [
         0.16,
         0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -48.04
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
+        2.84
       ],
       "material": "walnut"
     },
@@ -595,55 +4061,41 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -50.88
+        -0.87,
+        -191.088
       ],
       "size": [
-        2.4,
+        2.86,
         0.3,
-        1.2
+        4.404
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -50.88
+        -1.51,
+        -0.36,
+        -191.088
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        4.364
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -50.88
+        1.51,
+        -0.36,
+        -191.088
       ],
       "size": [
         0.16,
         0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -53.74
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
+        4.364
       ],
       "material": "walnut"
     },
@@ -651,1413 +4103,69 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -56.58
+        -0.87,
+        -194.35
       ],
       "size": [
-        2.4,
+        2.7,
         0.3,
-        1.2
+        2.28
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.28,
-        0.36,
-        -56.58
+        -1.43,
+        -0.36,
+        -194.35
       ],
       "size": [
         0.16,
         0.78,
-        1.2
+        2.24
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.28,
-        0.36,
-        -56.58
+        1.43,
+        -0.36,
+        -194.35
       ],
       "size": [
         0.16,
         0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -59.44
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
+        2.24
       ],
       "material": "walnut"
     },
     {
       "type": "box",
       "position": [
-        0,
-        -0.15,
-        -62.28
+        -0.968,
+        -0.87,
+        -197.2
       ],
       "size": [
-        2.4,
+        0.763,
         0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -62.28
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -62.28
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -65.14
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -67.98
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -67.98
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -67.98
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -70.84
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -73.68
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -73.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -73.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -76.54
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -79.38
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -79.38
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -79.38
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -82.24
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -85.08
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -85.08
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -85.08
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -87.94
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -90.78
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -90.78
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -90.78
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -93.64
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -96.48
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -96.48
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -96.48
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -99.34
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -102.18
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -102.18
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -102.18
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -105.04
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -107.88
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -107.88
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -107.88
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -110.74
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -113.58
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -113.58
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -113.58
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -116.44
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -119.28
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -119.28
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -119.28
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -122.14
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -124.98
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -124.98
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -124.98
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -127.84
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -130.68
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -130.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -130.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -133.54
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -136.38
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -136.38
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -136.38
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -139.24
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -142.08
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -142.08
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -142.08
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -144.94
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -147.78
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -147.78
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -147.78
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -150.64
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -153.48
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -153.48
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -153.48
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -156.34
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -159.18
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -159.18
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -159.18
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -162.04
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -164.88
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -164.88
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -164.88
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -167.74
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -170.58
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -170.58
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -170.58
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -173.44
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -176.28
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -176.28
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -176.28
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -179.14
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -181.98
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -181.98
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -181.98
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -184.84
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -187.68
-      ],
-      "size": [
-        2.4,
-        0.3,
-        1.2
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.28,
-        0.36,
-        -187.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.28,
-        0.36,
-        -187.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.2
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "strip",
-      "position": [
-        0,
-        -0.14,
-        -190.54
-      ],
-      "size": [
-        1.183,
-        0.28,
-        4.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        0,
-        -0.15,
-        -193.68
-      ],
-      "size": [
-        2.6,
-        0.3,
-        1.8
-      ],
-      "material": "oak"
-    },
-    {
-      "type": "wall",
-      "position": [
-        -1.38,
-        0.36,
-        -193.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "wall",
-      "position": [
-        1.38,
-        0.36,
-        -193.68
-      ],
-      "size": [
-        0.16,
-        0.78,
-        1.8
-      ],
-      "material": "walnut"
-    },
-    {
-      "type": "box",
-      "position": [
-        -1.045,
-        -0.15,
-        -196.26
-      ],
-      "size": [
-        0.91,
-        0.3,
-        3.6
+        3.5
       ],
       "material": "oak"
     },
     {
       "type": "box",
       "position": [
-        1.045,
-        -0.15,
-        -196.26
+        0.969,
+        -0.87,
+        -197.2
       ],
       "size": [
-        0.91,
+        0.763,
         0.3,
-        3.6
+        3.5
       ],
       "material": "oak"
     },
@@ -2065,13 +4173,13 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -195.065
+        -0.87,
+        -196.063
       ],
       "size": [
-        1.18,
+        1.174,
         0.3,
-        1.21
+        1.1
       ],
       "material": "oak"
     },
@@ -2079,41 +4187,41 @@
       "type": "box",
       "position": [
         0,
-        -0.15,
-        -197.455
+        -0.87,
+        -198.337
       ],
       "size": [
-        1.18,
+        1.174,
         0.3,
-        1.21
+        1.1
       ],
       "material": "oak"
     },
     {
       "type": "wall",
       "position": [
-        -1.58,
-        0.36,
-        -196.26
+        -1.43,
+        -0.36,
+        -197.2
       ],
       "size": [
         0.16,
         0.78,
-        3.6
+        3.46
       ],
       "material": "walnut"
     },
     {
       "type": "wall",
       "position": [
-        1.58,
-        0.36,
-        -196.26
+        1.43,
+        -0.36,
+        -197.2
       ],
       "size": [
         0.16,
         0.78,
-        3.6
+        3.46
       ],
       "material": "walnut"
     },
@@ -2121,11 +4229,11 @@
       "type": "wall",
       "position": [
         0,
-        0.36,
-        -198.14
+        -0.36,
+        -199.03
       ],
       "size": [
-        3.32,
+        2.86,
         0.78,
         0.16
       ],

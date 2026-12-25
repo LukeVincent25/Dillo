@@ -79,7 +79,7 @@ Opening the game boots level 1 through `getLevel(id)`. Later courses open after 
 }
 ```
 
-`tuning.tiltDegrees` is the phone tilt that maps to full input. Lower values make the ball twitchier. `maxSpeed` caps speed across the course; falling and jump arcs keep their vertical speed. Raise difficulty later with longer courses, higher `maxSpeed`, tighter `tiltDegrees`, narrower strips, and smaller jump landings. Level 30 should be extremely hard. Level 1 stays forgiving: a ramp, then one narrow strip.
+`tuning.tiltDegrees` is the phone tilt that maps to full input. Lower values make the ball twitchier. `maxSpeed` caps speed across the course; falling and jump arcs keep their vertical speed. Raise difficulty later with longer courses, higher `maxSpeed`, tighter `tiltDegrees`, narrower strips, and smaller jump landings. Courses turn: left and right corners, L-bends, S-curves, and switchbacks, with ramps and distinct set-pieces. Do not lay a level out as a straight corridor. Level 30 should be hard. Level 1 stays forgiving: a ramp, a turn, then one open strip.
 
 Falling below `killY`, touching a `hazard`, or letting `timeLimitSec` reach zero costs one life and resets the ball to `spawn`. At 0 lives the run ends and the run score is saved. A course clear does not save a score.
 
@@ -103,7 +103,7 @@ Use `strip` for a narrow deck and `wall` for rails. Both use the same box collid
 
 ### `ramp`
 
-A pitched box. Negative `pitchDeg` drops the −Z end when `yawDeg` is 0.
+A pitched box. Negative `pitchDeg` drops the forward end. `yawDeg` turns the ramp so the same pitch works on a left or right run.
 
 ```json
 { "type": "ramp", "position": [0, -0.4, -2], "size": [3.5, 0.28, 4.7], "pitchDeg": -12, "yawDeg": 0, "material": "oak" }
@@ -114,7 +114,7 @@ A pitched box. Negative `pitchDeg` drops the −Z end when `yawDeg` is 0.
 A cylinder laid along its length. Yaw 0 runs along Z. The collider is a capsule with the same radius so the ball can roll on and off the ends.
 
 ```json
-{ "type": "tightrope", "position": [0, 0, -8], "length": 5, "radius": 0.12, "yawDeg": 0, "material": "steel" }
+{ "type": "tightrope", "position": [0, 0, -8], "length": 5, "radius": 0.46, "yawDeg": 0, "material": "walnut" }
 ```
 
 ### `loop`
@@ -167,11 +167,11 @@ The ball finishes only after it drops into the hole and is blasted up out of the
 
 ## Jumps
 
-Jumps are gaps between solid pieces, usually launched by a `ramp` or a `boost`. There is no separate jump piece. Make the landing shorter and the gap longer as levels rise.
+A jump always starts on a ramp. Never leave a bare gap between two flat planks. The ball climbs or drops a ramp, leaves the lip, and lands on the next deck. A boost may sit on the ramp approach. Make the landing shorter and the air gap longer as levels rise.
 
 ## Authoring notes
 
-- Keep the ball radius at 0.34. A strip narrower than about 0.9 leaves almost no margin.
+- Keep the ball radius at 0.34. Balance poles stay wide enough for phone tilt: about 0.52 radius early and no thinner than about 0.40 late. Open strips stay near 2.05 early and about 1.48 late.
 - Rails are optional. Level 1 uses rails on wide decks and leaves the narrow strip open so falling off is the lesson. Those level 1 walls are at least as tall as the armadillo, 0.68.
 - Levels 2–30 sit inside a wooden marble-maze tray with a raised walnut rim. The course, tray, and rim use oak or walnut. Falling off the course still drops below `killY` and costs a life.
 - Level 1 sits in a wooden tray on a table. The tray floor and raised rim come from the `tray` field.

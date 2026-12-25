@@ -431,7 +431,9 @@ function addTray(
     const plinthSize: Vec3 = [piece.size[0] * 0.92, height, piece.size[2] * 0.92];
     const plinth = boxMesh(plinthSize, materials.get("walnut"));
     fitBoxUVs(plinth, plinthSize);
+    const yawDeg = piece.type === "ramp" ? piece.yawDeg ?? 0 : piece.rotationDeg?.[1] ?? 0;
     plinth.position.set(piece.position[0], tray.floorY + height / 2, piece.position[2]);
+    plinth.rotation.y = yawDeg * DEG;
     group.add(plinth);
   }
 }
@@ -533,7 +535,7 @@ function courseBounds(level: LevelDefinition): {
   grow(level.goal.position[0], level.goal.position[1], level.goal.position[2], level.goal.radius, 0.2, level.goal.radius);
   const growBox = (position: Vec3, size: Vec3, rotationDeg: Vec3) => {
     const quat = new THREE.Quaternion().setFromEuler(
-      new THREE.Euler(rotationDeg[0] * DEG, rotationDeg[1] * DEG, rotationDeg[2] * DEG),
+      new THREE.Euler(rotationDeg[0] * DEG, rotationDeg[1] * DEG, rotationDeg[2] * DEG, "YXZ"),
     );
     const corner = new THREE.Vector3();
     for (const x of [-0.5, 0.5]) {
@@ -613,7 +615,7 @@ function fitBoxUVs(mesh: THREE.Mesh, size: Vec3): void {
 
 function applyTransform(mesh: THREE.Object3D, position: Vec3, rotationDeg: Vec3): THREE.Quaternion {
   const quat = new THREE.Quaternion().setFromEuler(
-    new THREE.Euler(rotationDeg[0] * DEG, rotationDeg[1] * DEG, rotationDeg[2] * DEG),
+    new THREE.Euler(rotationDeg[0] * DEG, rotationDeg[1] * DEG, rotationDeg[2] * DEG, "YXZ"),
   );
   mesh.position.set(...position);
   mesh.quaternion.copy(quat);
