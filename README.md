@@ -5,7 +5,7 @@ Dillo is a mobile marble game. The player is a rolled-up armadillo. The only pla
 ## Stack
 
 - **Next.js and React** serve the game page and the score API from one app.
-- **Three.js** draws the wooden tray, table, and course with physically based materials, image-based lighting, and shadows.
+- **Three.js** draws the wooden tray, table, course, and a procedural shop around the machine with physically based materials, image-based lighting, and shadows.
 - **Rapier** (`@dimforge/rapier3d-compat`) runs the rigid-body simulation, including continuous collision so the ball does not tunnel through the deck.
 - **Postgres** stores scores on the published app. Local development uses PGlite and keeps the same SQL.
 

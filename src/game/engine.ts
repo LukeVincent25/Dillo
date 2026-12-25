@@ -41,6 +41,7 @@ import {
   type PlayerProgress,
 } from "./progress";
 import { bindStartMenu } from "./startMenu";
+import { buildStoreEnvironment } from "./storeEnvironment";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
 import { bindViewport, lockPlayfieldGestures, readViewportSize } from "./viewport";
@@ -139,21 +140,21 @@ function run(
   ui.canvasHost.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xcbbba4, Math.min(level.environment?.fogDensity ?? 0.004, 0.004));
-
   const camera = new THREE.PerspectiveCamera(55, bootView.width / bootView.height, 0.1, 20000);
   const materials = createMaterials();
+  const store = buildStoreEnvironment(level, materials);
+  scene.fog = new THREE.FogExp2(store.fogColor, Math.min(level.environment?.fogDensity ?? 0.0032, 0.0032));
 
   const sun = new THREE.Vector3();
   sun.setFromSphericalCoords(1, THREE.MathUtils.degToRad(42), THREE.MathUtils.degToRad(118));
   const roomTexture = createRoomTexture(sun);
-  scene.background = new THREE.Color(0xb7a48c);
+  scene.background = new THREE.Color(store.background);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTarget = pmrem.fromEquirectangular(roomTexture);
   scene.environment = envTarget.texture;
   scene.environmentIntensity = 0.95;
 
-  const hemi = new THREE.HemisphereLight(0xf0e2cc, 0x6a4a30, 0.62);
+  const hemi = new THREE.HemisphereLight(0xffe6c4, 0x6a4328, 0.7);
   scene.add(hemi);
   const sunLight = new THREE.DirectionalLight(0xffe6c8, level.environment?.sunIntensity ?? 2.35);
   sunLight.position.copy(sun).multiplyScalar(26);
@@ -174,7 +175,7 @@ function run(
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  const fill = new THREE.DirectionalLight(0xd8c8b0, 0.42);
+  const fill = new THREE.DirectionalLight(0xf0d2ae, 0.48);
   fill.position.set(-8, 6, 10);
   scene.add(fill);
 
@@ -182,7 +183,7 @@ function run(
   configureWorld(world);
   const built = buildLevel(level, world, materials);
   scene.add(built.group);
-  addRoomWall(scene, level);
+  scene.add(store.group);
 
   const { body: ballBody, collider: ballCollider } = createArmadilloBody(world, {
     x: level.spawn[0],
@@ -809,6 +810,7 @@ function run(
     roomTexture.dispose();
     envTarget.dispose();
     pmrem.dispose();
+    store.dispose();
     renderer.dispose();
   };
 }
@@ -843,16 +845,6 @@ function placeChaseCamera(
   const chase = chaseCamera(level, view);
   camPos.set(pos.x * 0.35, pos.y + chase.height, pos.z + chase.distance);
   look.set(pos.x, pos.y + 0.2, pos.z - 2.4);
-}
-
-function addRoomWall(scene: THREE.Scene, level: LevelDefinition): void {
-  const wall = new THREE.Mesh(
-    new THREE.PlaneGeometry(36, 16),
-    new THREE.MeshStandardMaterial({ color: 0xc4b29a, roughness: 0.92, metalness: 0 }),
-  );
-  const farZ = (level.tray?.minZ ?? level.goal.position[2]) - 8;
-  wall.position.set(0, 4.2, farZ);
-  scene.add(wall);
 }
 
 function activeGravity(built: BuiltLevel, body: RAPIER.RigidBody, level: LevelDefinition): THREE.Vector3 {
