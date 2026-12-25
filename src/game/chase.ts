@@ -11,7 +11,7 @@ const TRAVEL_SPEED = 0.7;
 const TRAVEL_ALIGN = 0.55;
 const TRAVEL_NUDGE = 0.22;
 const BOARD_TILT_FOLLOW = 10;
-const BOARD_TILT_SCALE = 0.48;
+const BOARD_TILT_SCALE = 0.86;
 const CAMERA_TILT_LIFT = 1.15;
 const CAMERA_LOOK_AHEAD = 5.6;
 const CAMERA_TURN_DROP = 1.7;
@@ -19,6 +19,9 @@ const CAMERA_TURN_PULL = 0.2;
 const CAMERA_RIM_CLEARANCE = 2.4;
 const CAMERA_LANE_SLACK = 2.4;
 const CAMERA_MIN_DISTANCE = 4.6;
+const CAMERA_AIR_DISTANCE = 0.58;
+const CAMERA_AIR_DROP = 4.45;
+const CAMERA_AIR_LOOK = 1.1;
 
 export type ChaseView = { distance: number; height: number };
 
@@ -141,16 +144,22 @@ export function placeChaseCamera(
   yaw: number,
   boardTilt: { x: number; z: number } = { x: 0, z: 0 },
   path: PathPoint[] = [],
+  airView = 0,
 ): void {
   const chase = chaseCamera(level);
   const forward = headingForward(yaw);
   const lift = Math.hypot(boardTilt.x, boardTilt.z) * CAMERA_TILT_LIFT;
   const turned = Math.abs(forward.x);
-  const distance = chaseDistance(path, pos, yaw, chase.distance) * (1 - turned * CAMERA_TURN_PULL);
+  const airborne = Math.max(0, Math.min(1, airView));
+  const distance =
+    chaseDistance(path, pos, yaw, chase.distance) *
+    (1 - turned * CAMERA_TURN_PULL) *
+    (1 - airborne * (1 - CAMERA_AIR_DISTANCE));
   // Stay behind the ball along the lane heading. A turned view sits a little
   // closer and lower so the ball stays in frame and the new lane stays ahead.
+  // An airborne view drops and closes in so the ball, the gap, and the landing stay readable.
   camPos.set(pos.x - forward.x * distance, pos.y, pos.z - forward.z * distance);
-  camPos.y = pos.y + chase.height + lift - turned * CAMERA_TURN_DROP;
+  camPos.y = pos.y + chase.height + lift - turned * CAMERA_TURN_DROP - airborne * CAMERA_AIR_DROP;
   if (level.tray) {
     const rimTop = level.tray.floorY + level.tray.rimHeight;
     const outside =
@@ -161,7 +170,7 @@ export function placeChaseCamera(
     const clearance = outside ? CAMERA_RIM_CLEARANCE : 0.85;
     if (camPos.y < rimTop + clearance) camPos.y = rimTop + clearance;
   }
-  aimDownCourse(look, level, pos, yaw, path);
+  aimDownCourse(look, level, pos, yaw, path, airborne);
 }
 
 export function boardTiltTarget(worldTilt: WorldTilt, tiltDegrees: number): { x: number; z: number } {
@@ -320,17 +329,19 @@ function aimDownCourse(
   pos: { x: number; y: number; z: number },
   yaw: number,
   path: PathPoint[],
+  airView = 0,
 ): void {
   const forward = headingForward(yaw);
-  let x = pos.x + forward.x * CAMERA_LOOK_AHEAD;
-  let z = pos.z + forward.z * CAMERA_LOOK_AHEAD;
+  const lookAhead = CAMERA_LOOK_AHEAD - Math.max(0, Math.min(1, airView)) * CAMERA_AIR_LOOK;
+  let x = pos.x + forward.x * lookAhead;
+  let z = pos.z + forward.z * lookAhead;
   if (path.length >= 2) {
     const hit = closestOnPath(path, pos);
     const remaining = laneRemaining(path, hit, yaw);
     // Look down the lane the camera is sitting behind. A straight run keeps
     // the full chase look. A short corner stops before the end wall and still
     // shows the pad that continues the path.
-    const ahead = Math.min(CAMERA_LOOK_AHEAD, Math.max(3.2, remaining + 1.6));
+    const ahead = Math.min(lookAhead, Math.max(3.2, remaining + 1.6));
     x = pos.x + forward.x * ahead;
     z = pos.z + forward.z * ahead;
   }

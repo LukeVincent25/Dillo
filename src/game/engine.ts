@@ -298,6 +298,9 @@ function run(
   let headingYaw = courseHeadingAt(coursePath, { x: level.spawn[0], z: level.spawn[2] });
   let boardTilt = { x: 0, z: 0 };
   let lastWorldTilt = { x: 0, z: 0 };
+  let grounded = true;
+  let airView = 0;
+  let rideSettled = false;
 
   const nextLevelReady = () => {
     const nextId = level.id + 1;
@@ -381,6 +384,9 @@ function run(
     winTimer = 0;
     advancing = false;
     blastPeak = Number.NEGATIVE_INFINITY;
+    grounded = false;
+    airView = 0;
+    rideSettled = false;
     headingYaw = courseHeadingAt(coursePath, { x: level.spawn[0], z: level.spawn[2] });
     boardTilt = { x: 0, z: 0 };
     lastWorldTilt = { x: 0, z: 0 };
@@ -786,15 +792,23 @@ function run(
       const rollingVel = ballBody.linvel();
       const rollingSpeed = Math.hypot(rollingVel.x, rollingVel.z);
       const airSpeed = Math.hypot(rollingVel.x, rollingVel.y, rollingVel.z);
-      let grounded = false;
+      grounded = false;
       world.contactPairsWith(ballCollider, (other) => {
         if (!other.isSensor()) grounded = true;
       });
+      if (grounded) rideSettled = true;
       audio.setRolling(rollingSpeed, grounded && !holeEntered);
       audio.setAir(airSpeed, blasting || !grounded);
       audio.setMusicPlaying(musicArmed && !paused);
     } else {
-      lastWorldTilt = { x: 0, z: 0 };
+      // Pause freezes the ball, but the tray still follows the current tilt so a
+      // held bank stays visible and a released tilt can settle the board.
+      if (paused) {
+        const tilt = input.sample();
+        lastWorldTilt = tiltToWorld(tilt.x, tilt.z, headingYaw);
+      } else {
+        lastWorldTilt = { x: 0, z: 0 };
+      }
       audio.setRolling(0, false);
       audio.setAir(0, false);
       audio.setMusicPlaying(false);
@@ -817,7 +831,12 @@ function run(
     boardTilt = smoothBoardTilt(boardTilt, boardTiltTarget(lastWorldTilt, level.tuning?.tiltDegrees ?? 24), dt);
     applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
 
-    placeChaseCamera(camPos, look, level, pos, headingYaw, boardTilt, coursePath);
+    const wantAir = rideSettled && !grounded && !holeEntered ? 1 : 0;
+    // Drop in as soon as the ball leaves a ramp so the gap stays readable
+    // for the short hop before the ball lands.
+    if (wantAir) airView = 1;
+    else airView += (0 - airView) * (1 - Math.exp(-8 * dt));
+    placeChaseCamera(camPos, look, level, pos, headingYaw, boardTilt, coursePath, airView);
     const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.exp(-16 * dt);
     camera.position.lerp(camPos, follow);
     camera.up.set(0, 1, 0);
@@ -906,6 +925,8 @@ function run(
           look: { x: look.x, y: look.y, z: look.z },
           boardTilt: { x: boardTilt.x, z: boardTilt.z },
           worldTilt: { ...lastWorldTilt },
+          grounded,
+          airView,
         };
       },
     };
