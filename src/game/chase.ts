@@ -5,18 +5,15 @@ import type { LevelDefinition, Piece } from "./types";
 export const DEFAULT_HEADING = 0;
 
 const LOOK_AHEAD_M = 1.7;
-const HEADING_FOLLOW = 8.4;
-const HEADING_MAX_RATE = 5.2;
-const TRAVEL_BLEND = 0.22;
-const TRAVEL_SPEED = 0.55;
-const TRAVEL_AGREE = 0.55;
+const HEADING_FOLLOW = 7.4;
+const HEADING_MAX_RATE = 6.4;
+const TRAVEL_SPEED = 0.7;
+const TRAVEL_COURSE_KEEP = 0.18;
 const BOARD_TILT_FOLLOW = 10;
 const BOARD_TILT_SCALE = 0.48;
 const CAMERA_TILT_LIFT = 4.4;
 const CAMERA_LOOK_AHEAD = 4.2;
-const CAMERA_MIN_DISTANCE = 4.2;
 const CAMERA_SIDE_MARGIN = 1.1;
-const CAMERA_MAX_LATERAL = 2.15;
 
 export type ChaseView = { distance: number; height: number };
 
@@ -76,6 +73,9 @@ export function buildCoursePath(level: LevelDefinition): PathPoint[] {
     if (Math.hypot(center.x - goal.x, center.z - goal.z) < 3.1) continue;
     const prev = path[path.length - 1];
     if (Math.hypot(center.x - prev.x, center.z - prev.z) < 0.35) continue;
+    // Twin lanes sit beside each other. Linking them would invent a sideways
+    // hop the ball never rides.
+    if (Math.abs(center.z - prev.z) < 1.05 && Math.abs(center.x - prev.x) > 0.8) continue;
     path.push(center);
   }
   const last = path[path.length - 1];
@@ -95,9 +95,9 @@ export function courseHeadingAt(path: PathPoint[], pos: { x: number; z: number }
 }
 
 /**
- * Face the course ahead so turns stay readable. Blend in ball travel only when
- * it agrees with the course, so a sideways correction does not swing the camera
- * into a tray wall.
+ * Sit behind the direction of travel. A left or right turn can swing the
+ * heading through a quarter turn; the shallow lane centerline alone cannot.
+ * Course heading is only a light guide, and the fallback when the ball is slow.
  */
 export function updateChaseHeading(
   yaw: number,
@@ -107,13 +107,12 @@ export function updateChaseHeading(
   velZ: number,
   dt: number,
 ): number {
-  let target = courseHeadingAt(path, pos);
+  const course = courseHeadingAt(path, pos);
+  let target = course;
   const speed = Math.hypot(velX, velZ);
   if (speed >= TRAVEL_SPEED) {
     const travel = Math.atan2(velX, -velZ);
-    if (Math.abs(wrapAngle(travel - target)) <= TRAVEL_AGREE) {
-      target = wrapAngle(target + wrapAngle(travel - target) * TRAVEL_BLEND);
-    }
+    target = wrapAngle(travel + wrapAngle(course - travel) * TRAVEL_COURSE_KEEP);
   }
   const delta = wrapAngle(target - yaw);
   const follow = 1 - Math.exp(-HEADING_FOLLOW * dt);
@@ -133,23 +132,17 @@ export function placeChaseCamera(
   const forward = headingForward(yaw);
   const lift = Math.hypot(boardTilt.x, boardTilt.z) * CAMERA_TILT_LIFT;
   let distance = chase.distance;
-  // A long chase plus a turned heading swings the camera across a narrow tray
-  // and turns the view side-on. Shorten along the same heading so the camera
-  // stays behind the ball and the new path still runs away from the lens.
-  const lateral = Math.abs(forward.x) * distance;
-  if (lateral > CAMERA_MAX_LATERAL && Math.abs(forward.x) > 0.04) {
-    distance = Math.max(CAMERA_MIN_DISTANCE, CAMERA_MAX_LATERAL / Math.abs(forward.x));
-  }
   camPos.set(pos.x - forward.x * distance, pos.y, pos.z - forward.z * distance);
   if (level.tray) {
     const minX = level.tray.minX - CAMERA_SIDE_MARGIN;
     const maxX = level.tray.maxX + CAMERA_SIDE_MARGIN;
-    // Shorten along the heading instead of clamping X. A sideways clamp parks
-    // the camera beside the ball and turns the chase into a side view.
+    // A quarter turn puts the chase behind the ball across the tray. Shorten
+    // along that heading so the camera stays behind the ball and inside the rim.
+    // Clamping X alone would park it beside the ball and turn the view side-on.
     if ((camPos.x < minX || camPos.x > maxX) && Math.abs(forward.x) > 0.04) {
       const bound = camPos.x < minX ? minX : maxX;
       const shortened = (pos.x - bound) / forward.x;
-      if (shortened >= CAMERA_MIN_DISTANCE) {
+      if (shortened >= 2.6) {
         distance = Math.min(distance, shortened);
         camPos.x = pos.x - forward.x * distance;
         camPos.z = pos.z - forward.z * distance;

@@ -756,16 +756,11 @@ function run(
     if (pos.y >= trayFloor) tiltPivot.set(pos.x, pos.y, pos.z);
     else tiltPivot.set(pos.x, tiltPivot.y, pos.z);
     const vel = ballBody.linvel();
-    // A paused body keeps its last velocity. Settle the chase heading on the
-    // course instead of letting that frozen sideways speed hold the camera off the lane.
-    headingYaw = updateChaseHeading(
-      headingYaw,
-      coursePath,
-      pos,
-      paused ? 0 : vel.x,
-      paused ? 0 : vel.z,
-      dt,
-    );
+    // Hold the chase heading while paused so a mid-turn view stays behind the
+    // direction the ball was traveling.
+    if (!paused) {
+      headingYaw = updateChaseHeading(headingYaw, coursePath, pos, vel.x, vel.z, dt);
+    }
     boardTilt = smoothBoardTilt(boardTilt, boardTiltTarget(lastWorldTilt, level.tuning?.tiltDegrees ?? 24), dt);
     applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
 
