@@ -1,6 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { FIRST_LEVEL, getLevel, hasLevel } from "@/levels";
+import { QUARTER_TURN_COURSE } from "./quarterTurnCourse";
 import { createArmadillo } from "./armadillo";
 import { GameAudio } from "./audio";
 import { mountHatRack } from "./hatUi";
@@ -15,6 +16,16 @@ import {
   renderWin,
   type GameHud,
 } from "./hud";
+import {
+  applyBoardVisualTilt,
+  boardTiltTarget,
+  buildCoursePath,
+  courseHeadingAt,
+  placeChaseCamera,
+  smoothBoardTilt,
+  tiltToWorld,
+  updateChaseHeading,
+} from "./chase";
 import { motionPermissionRequired, TiltInput } from "./input";
 import { buildLevel, type BuiltLevel } from "./levelBuilder";
 import { createMaterials } from "./materials";
@@ -60,6 +71,7 @@ type TestApi = {
   reachLevel: (level: number) => void;
   equipHat: (hatId: string | null) => void;
   loadLevel: (levelId: number) => void;
+  loadQuarterTurn: () => void;
   state: () => Record<string, unknown>;
 };
 
@@ -67,6 +79,7 @@ type RunOptions = {
   autoStart?: boolean;
   dropIn?: boolean;
   onRequestLevel: (levelId: number, startNow: boolean, dropIn?: boolean, keepScore?: boolean) => void;
+  onRequestQuarterTurn: () => void;
 };
 
 declare global {
@@ -95,17 +108,24 @@ export function startGame(root: HTMLElement): () => void {
     launch(FIRST_LEVEL, false);
   }
 
-  function launch(levelId: number, autoStart: boolean, dropIn = false, keepScore = false): void {
+  function launch(
+    levelId: number,
+    autoStart: boolean,
+    dropIn = false,
+    keepScore = false,
+    levelOverride?: LevelDefinition,
+  ): void {
     if (disposed) return;
     cleanup();
     if (!keepScore) session.score = 0;
-    const safeId = hasLevel(levelId) ? levelId : FIRST_LEVEL;
+    const safeId = levelOverride ? levelOverride.id : hasLevel(levelId) ? levelId : FIRST_LEVEL;
     cleanup = run(ui, hatRack, dev, safeId, session, {
       autoStart,
       dropIn,
       onRequestLevel: (nextId, startNow, nextDropIn = false, nextKeepScore = false) =>
         launch(nextId, startNow, nextDropIn, nextKeepScore),
-    });
+      onRequestQuarterTurn: () => launch(QUARTER_TURN_COURSE.id, true, true, false, QUARTER_TURN_COURSE),
+    }, levelOverride);
   }
 
   return () => {
@@ -123,9 +143,10 @@ function run(
   levelId: number,
   session: { score: number; motionSettled: boolean },
   options: RunOptions,
+  levelOverride?: LevelDefinition,
 ): () => void {
-  const level = getLevel(levelId);
-  validateLevel(level);
+  const level = levelOverride ?? getLevel(levelId);
+  if (!levelOverride) validateLevel(level);
   ui.canvasHost.replaceChildren();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -182,7 +203,13 @@ function run(
   const world = new RAPIER.World({ x: 0, y: -(level.tuning?.gravity ?? 18), z: 0 });
   configureWorld(world);
   const built = buildLevel(level, world, materials);
-  scene.add(built.group);
+  const boardRoot = new THREE.Group();
+  boardRoot.name = "board-tilt";
+  const boardInner = new THREE.Group();
+  boardInner.name = "board-inner";
+  boardInner.add(built.group);
+  boardRoot.add(boardInner);
+  scene.add(boardRoot);
   scene.add(store.group);
 
   const { body: ballBody, collider: ballCollider } = createArmadilloBody(world, {
@@ -259,6 +286,11 @@ function run(
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
   const sunOffset = sun.clone().multiplyScalar(26);
+  const tiltPivot = new THREE.Vector3(level.spawn[0], level.spawn[1], level.spawn[2]);
+  const coursePath = buildCoursePath(level);
+  let headingYaw = courseHeadingAt(coursePath, { x: level.spawn[0], z: level.spawn[2] });
+  let boardTilt = { x: 0, z: 0 };
+  let lastWorldTilt = { x: 0, z: 0 };
 
   const nextLevelReady = () => {
     const nextId = level.id + 1;
@@ -339,12 +371,25 @@ function run(
     winTimer = 0;
     advancing = false;
     blastPeak = Number.NEGATIVE_INFINITY;
-    placeChaseCamera(camPos, look, level, readViewportSize(), {
-      x: level.spawn[0],
-      y: level.spawn[1],
-      z: level.spawn[2],
-    });
+    headingYaw = courseHeadingAt(coursePath, { x: level.spawn[0], z: level.spawn[2] });
+    boardTilt = { x: 0, z: 0 };
+    lastWorldTilt = { x: 0, z: 0 };
+    tiltPivot.set(level.spawn[0], level.spawn[1], level.spawn[2]);
+    applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
+    placeChaseCamera(
+      camPos,
+      look,
+      level,
+      {
+        x: level.spawn[0],
+        y: level.spawn[1],
+        z: level.spawn[2],
+      },
+      headingYaw,
+      boardTilt,
+    );
     camera.position.copy(camPos);
+    camera.up.set(0, 1, 0);
     camera.lookAt(look);
   };
 
@@ -448,7 +493,7 @@ function run(
     }
     input.start();
     input.calibrate();
-    persistProgress(recordLevelStart(level.id));
+    if (level.id >= FIRST_LEVEL) persistProgress(recordLevelStart(level.id));
     session.motionSettled = true;
     lives = level.lives;
     timeLeft = level.timeLimitSec;
@@ -693,10 +738,11 @@ function run(
         loseLife("Time ran out.");
       }
       const tilt = holeEntered ? { x: 0, z: 0 } : input.sample();
+      lastWorldTilt = tiltToWorld(tilt.x, tilt.z, headingYaw);
       accumulator += dt;
       let steps = 0;
       while (accumulator >= FIXED_DT && steps < 15) {
-        stepPhysics(tilt.x, tilt.z);
+        stepPhysics(lastWorldTilt.x, lastWorldTilt.z);
         accumulator -= FIXED_DT;
         steps++;
       }
@@ -712,6 +758,7 @@ function run(
       audio.setAir(airSpeed, blasting || !grounded);
       audio.setMusicPlaying(musicArmed && !paused);
     } else {
+      lastWorldTilt = { x: 0, z: 0 };
       audio.setRolling(0, false);
       audio.setAir(0, false);
       audio.setMusicPlaying(false);
@@ -722,9 +769,22 @@ function run(
     armadillo.position.set(pos.x, pos.y, pos.z);
     armadillo.quaternion.set(rot.x, rot.y, rot.z, rot.w);
 
-    placeChaseCamera(camPos, look, level, readViewportSize(), pos);
-    const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.pow(0.0008, dt);
+    const trayFloor = level.tray ? level.tray.floorY + 0.52 : Math.min(level.killY, built.mazeFloorY - 0.4);
+    if (pos.y >= trayFloor) tiltPivot.set(pos.x, pos.y, pos.z);
+    else tiltPivot.set(pos.x, tiltPivot.y, pos.z);
+    const vel = ballBody.linvel();
+    // Hold the chase heading while paused so a mid-turn view stays behind the
+    // direction the ball was traveling.
+    if (!paused) {
+      headingYaw = updateChaseHeading(headingYaw, coursePath, pos, vel.x, vel.z, dt);
+    }
+    boardTilt = smoothBoardTilt(boardTilt, boardTiltTarget(lastWorldTilt, level.tuning?.tiltDegrees ?? 24), dt);
+    applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
+
+    placeChaseCamera(camPos, look, level, pos, headingYaw, boardTilt);
+    const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.exp(-16 * dt);
     camera.position.lerp(camPos, follow);
+    camera.up.set(0, 1, 0);
     camera.lookAt(look);
     sunLight.position.set(pos.x + sunOffset.x, pos.y + sunOffset.y, pos.z + sunOffset.z);
     sunLight.target.position.set(pos.x, pos.y, pos.z);
@@ -732,12 +792,21 @@ function run(
     renderer.render(scene, camera);
   };
 
-  placeChaseCamera(camPos, look, level, bootView, {
-    x: level.spawn[0],
-    y: level.spawn[1],
-    z: level.spawn[2],
-  });
+  applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
+  placeChaseCamera(
+    camPos,
+    look,
+    level,
+    {
+      x: level.spawn[0],
+      y: level.spawn[1],
+      z: level.spawn[2],
+    },
+    headingYaw,
+    boardTilt,
+  );
   camera.position.copy(camPos);
+  camera.up.set(0, 1, 0);
   camera.lookAt(look);
   if (options.autoStart && needsMotionTap() && !session.motionSettled) holdForMotionTap();
   else if (options.autoStart) void beginPlay(true);
@@ -774,6 +843,9 @@ function run(
       loadLevel: (nextId: number) => {
         options.onRequestLevel(nextId, true, true);
       },
+      loadQuarterTurn: () => {
+        options.onRequestQuarterTurn();
+      },
       state: () => {
         const pos = ballBody.translation();
         return {
@@ -792,6 +864,11 @@ function run(
           blasting,
           audioReady: audio.ready,
           musicActive: audio.musicActive,
+          headingYaw,
+          camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+          look: { x: look.x, y: look.y, z: look.z },
+          boardTilt: { x: boardTilt.x, z: boardTilt.z },
+          worldTilt: { ...lastWorldTilt },
         };
       },
     };
@@ -828,28 +905,6 @@ function scoreName(): string {
     /* Private mode can block storage. */
   }
   return "Dillo";
-}
-
-function chaseCamera(
-  level: LevelDefinition,
-  _view: { width: number; height: number },
-): { distance: number; height: number } {
-  return {
-    distance: level.camera?.distance ?? 5.1,
-    height: level.camera?.height ?? 2.35,
-  };
-}
-
-function placeChaseCamera(
-  camPos: THREE.Vector3,
-  look: THREE.Vector3,
-  level: LevelDefinition,
-  view: { width: number; height: number },
-  pos: { x: number; y: number; z: number },
-): void {
-  const chase = chaseCamera(level, view);
-  camPos.set(pos.x * 0.35, pos.y + chase.height, pos.z + chase.distance);
-  look.set(pos.x, pos.y + 0.2, pos.z - 2.4);
 }
 
 function activeGravity(built: BuiltLevel, body: RAPIER.RigidBody, level: LevelDefinition): THREE.Vector3 {
