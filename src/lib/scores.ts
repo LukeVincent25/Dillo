@@ -50,9 +50,6 @@ export function parseScoreInput(body: unknown):
   if (lives === null || lives < 0 || lives > 3) {
     return { ok: false, error: "Lives must be from 0 to 3." };
   }
-  if (lives !== 0) {
-    return { ok: false, error: "Scores save only when all lives are lost." };
-  }
   if (score > MAX_SCORE) return { ok: false, error: "Score is higher than this ruleset allows." };
   return { ok: true, value: { name, score, level, timeMs, lives } };
 }

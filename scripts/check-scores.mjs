@@ -56,12 +56,19 @@ const tooHigh = await request("/api/scores", {
 });
 assert(tooHigh.status === 400, `POST score 81001 expected 400, got ${tooHigh.status}`);
 
-const stillAlive = await request("/api/scores", {
+const victory = await request("/api/scores", {
   method: "POST",
   headers: { "content-type": "application/json" },
-  body: JSON.stringify({ name: "Alive", score: 100, level: 1, timeMs: 1, lives: 3 }),
+  body: JSON.stringify({ name: `Win${stamp}`, score: 100, level: 30, timeMs: 1, lives: 3 }),
 });
-assert(stillAlive.status === 400, `POST lives 3 expected 400, got ${stillAlive.status}`);
+assert(victory.status === 201, `POST victory lives 3 expected 201, got ${victory.status}`);
+
+const tooManyLives = await request("/api/scores", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ name: "Lives", score: 100, level: 1, timeMs: 1, lives: 4 }),
+});
+assert(tooManyLives.status === 400, `POST lives 4 expected 400, got ${tooManyLives.status}`);
 
 console.log("check-scores: ok");
 console.log(`saved ${name} and listed it on level 30`);
