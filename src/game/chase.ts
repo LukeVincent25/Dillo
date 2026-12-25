@@ -4,11 +4,11 @@ import type { LevelDefinition, Piece } from "./types";
 /** Yaw 0 faces −Z, matching the original chase camera down the course. */
 export const DEFAULT_HEADING = 0;
 
-const LOOK_AHEAD_M = 2.4;
-const HEADING_FOLLOW = 6.2;
-const HEADING_MAX_RATE = 4.8;
+const LOOK_AHEAD_M = 2.8;
+const HEADING_FOLLOW = 7.4;
+const HEADING_MAX_RATE = 6.4;
 const TRAVEL_SPEED = 0.7;
-const TRAVEL_COURSE_LIMIT = 0.28;
+const TRAVEL_COURSE_KEEP = 0.16;
 const BOARD_TILT_FOLLOW = 10;
 const BOARD_TILT_SCALE = 0.48;
 const CAMERA_TILT_LIFT = 4.4;
@@ -75,8 +75,8 @@ export function buildCoursePath(level: LevelDefinition): PathPoint[] {
     const prev = path[path.length - 1];
     if (Math.hypot(center.x - prev.x, center.z - prev.z) < 0.35) continue;
     // Twin lanes sit beside each other. Linking them would invent a sideways
-    // hop the ball never rides.
-    if (Math.abs(center.z - prev.z) < 1.05 && Math.abs(center.x - prev.x) > 0.8) continue;
+    // hop the ball never rides. A lane that continues across the tray is kept.
+    if (path.length >= 2 && sitsBesideLane(path, center)) continue;
     path.push(center);
   }
   const last = path[path.length - 1];
@@ -96,9 +96,9 @@ export function courseHeadingAt(path: PathPoint[], pos: { x: number; z: number }
 }
 
 /**
- * Sit behind the lane the ball is riding. The course tangent is the heading
- * through a corner. Travel can nudge that heading, but a sideways slide must
- * not swing the camera across the tray.
+ * Sit behind the direction of travel. A right-angle corner swings the heading
+ * by about a quarter turn. The course tangent is only a light guide, and the
+ * fallback when the ball is slow.
  */
 export function updateChaseHeading(
   yaw: number,
@@ -113,8 +113,7 @@ export function updateChaseHeading(
   const speed = Math.hypot(velX, velZ);
   if (speed >= TRAVEL_SPEED) {
     const travel = Math.atan2(velX, -velZ);
-    const offCourse = clamp(wrapAngle(travel - course), -TRAVEL_COURSE_LIMIT, TRAVEL_COURSE_LIMIT);
-    target = wrapAngle(course + offCourse * 0.2);
+    target = wrapAngle(travel + wrapAngle(course - travel) * TRAVEL_COURSE_KEEP);
   }
   const delta = wrapAngle(target - yaw);
   const follow = 1 - Math.exp(-HEADING_FOLLOW * dt);
@@ -190,6 +189,20 @@ export function applyBoardVisualTilt(
   boardRoot.position.copy(pivot);
   boardRoot.rotation.set(tilt.x, 0, tilt.z);
   boardInner.position.set(-pivot.x, -pivot.y, -pivot.z);
+}
+
+function sitsBesideLane(path: PathPoint[], center: PathPoint): boolean {
+  const prev = path[path.length - 1];
+  const before = path[path.length - 2];
+  const travelX = prev.x - before.x;
+  const travelZ = prev.z - before.z;
+  const travel = Math.hypot(travelX, travelZ);
+  if (travel < 0.05) return false;
+  const dx = center.x - prev.x;
+  const dz = center.z - prev.z;
+  const along = (dx * travelX + dz * travelZ) / travel;
+  const side = Math.abs(dx * travelZ - dz * travelX) / travel;
+  return along < 0.45 && side > 0.8;
 }
 
 function rideCenter(piece: Piece): PathPoint | null {

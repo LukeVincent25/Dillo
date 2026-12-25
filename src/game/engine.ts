@@ -1,6 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { FIRST_LEVEL, getLevel, hasLevel } from "@/levels";
+import { QUARTER_TURN_COURSE } from "./quarterTurnCourse";
 import { createArmadillo } from "./armadillo";
 import { GameAudio } from "./audio";
 import { mountHatRack } from "./hatUi";
@@ -69,6 +70,7 @@ type TestApi = {
   reachLevel: (level: number) => void;
   equipHat: (hatId: string | null) => void;
   loadLevel: (levelId: number) => void;
+  loadQuarterTurn: () => void;
   state: () => Record<string, unknown>;
 };
 
@@ -76,6 +78,7 @@ type RunOptions = {
   autoStart?: boolean;
   dropIn?: boolean;
   onRequestLevel: (levelId: number, startNow: boolean, dropIn?: boolean, keepScore?: boolean) => void;
+  onRequestQuarterTurn: () => void;
 };
 
 declare global {
@@ -104,17 +107,24 @@ export function startGame(root: HTMLElement): () => void {
     launch(FIRST_LEVEL, false);
   }
 
-  function launch(levelId: number, autoStart: boolean, dropIn = false, keepScore = false): void {
+  function launch(
+    levelId: number,
+    autoStart: boolean,
+    dropIn = false,
+    keepScore = false,
+    levelOverride?: LevelDefinition,
+  ): void {
     if (disposed) return;
     cleanup();
     if (!keepScore) session.score = 0;
-    const safeId = hasLevel(levelId) ? levelId : FIRST_LEVEL;
+    const safeId = levelOverride ? levelOverride.id : hasLevel(levelId) ? levelId : FIRST_LEVEL;
     cleanup = run(ui, hatRack, dev, safeId, session, {
       autoStart,
       dropIn,
       onRequestLevel: (nextId, startNow, nextDropIn = false, nextKeepScore = false) =>
         launch(nextId, startNow, nextDropIn, nextKeepScore),
-    });
+      onRequestQuarterTurn: () => launch(QUARTER_TURN_COURSE.id, true, true, false, QUARTER_TURN_COURSE),
+    }, levelOverride);
   }
 
   return () => {
@@ -132,9 +142,10 @@ function run(
   levelId: number,
   session: { score: number; motionSettled: boolean },
   options: RunOptions,
+  levelOverride?: LevelDefinition,
 ): () => void {
-  const level = getLevel(levelId);
-  validateLevel(level);
+  const level = levelOverride ?? getLevel(levelId);
+  if (!levelOverride) validateLevel(level);
   ui.canvasHost.replaceChildren();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -480,7 +491,7 @@ function run(
     }
     input.start();
     input.calibrate();
-    persistProgress(recordLevelStart(level.id));
+    if (level.id >= FIRST_LEVEL) persistProgress(recordLevelStart(level.id));
     session.motionSettled = true;
     lives = level.lives;
     timeLeft = level.timeLimitSec;
@@ -825,6 +836,9 @@ function run(
       },
       loadLevel: (nextId: number) => {
         options.onRequestLevel(nextId, true, true);
+      },
+      loadQuarterTurn: () => {
+        options.onRequestQuarterTurn();
       },
       state: () => {
         const pos = ballBody.translation();
