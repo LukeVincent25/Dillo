@@ -4,15 +4,19 @@ import type { LevelDefinition, Piece } from "./types";
 /** Yaw 0 faces −Z, matching the original chase camera down the course. */
 export const DEFAULT_HEADING = 0;
 
-const LOOK_AHEAD_M = 3.6;
-const HEADING_FOLLOW = 3.1;
-const HEADING_MAX_RATE = 2.2;
-const TRAVEL_BLEND = 0.32;
-const TRAVEL_SPEED = 0.7;
-const TRAVEL_AGREE = 0.72;
+const LOOK_AHEAD_M = 1.7;
+const HEADING_FOLLOW = 8.4;
+const HEADING_MAX_RATE = 5.2;
+const TRAVEL_BLEND = 0.22;
+const TRAVEL_SPEED = 0.55;
+const TRAVEL_AGREE = 0.55;
 const BOARD_TILT_FOLLOW = 10;
 const BOARD_TILT_SCALE = 0.48;
 const CAMERA_TILT_LIFT = 4.4;
+const CAMERA_LOOK_AHEAD = 4.2;
+const CAMERA_MIN_DISTANCE = 4.2;
+const CAMERA_SIDE_MARGIN = 1.1;
+const CAMERA_MAX_LATERAL = 2.15;
 
 export type ChaseView = { distance: number; height: number };
 
@@ -63,32 +67,30 @@ export function buildCoursePath(level: LevelDefinition): PathPoint[] {
     y: level.goal.position[1],
     z: level.goal.position[2],
   };
-  const points: PathPoint[] = [spawn];
+  // Level pieces are authored in course order. Keep that order so a switchback
+  // can reverse instead of being flattened onto the spawn-to-goal line.
+  const path: PathPoint[] = [spawn];
   for (const piece of level.pieces) {
     const center = rideCenter(piece);
-    if (center) points.push(center);
-  }
-  points.push(goal);
-
-  const dirX = goal.x - spawn.x;
-  const dirZ = goal.z - spawn.z;
-  const span = Math.hypot(dirX, dirZ) || 1;
-  points.sort((a, b) => progress(a, spawn, dirX, dirZ, span) - progress(b, spawn, dirX, dirZ, span));
-
-  const path: PathPoint[] = [];
-  for (const point of points) {
+    if (!center) continue;
+    if (Math.hypot(center.x - goal.x, center.z - goal.z) < 3.1) continue;
     const prev = path[path.length - 1];
-    if (prev && Math.hypot(point.x - prev.x, point.z - prev.z) < 0.35) continue;
-    path.push(point);
+    if (Math.hypot(center.x - prev.x, center.z - prev.z) < 0.35) continue;
+    path.push(center);
   }
+  const last = path[path.length - 1];
+  if (Math.hypot(goal.x - last.x, goal.z - last.z) >= 0.35) path.push(goal);
   return path.length >= 2 ? path : [spawn, goal];
 }
 
 export function courseHeadingAt(path: PathPoint[], pos: { x: number; z: number }): number {
-  const ahead = lookAhead(path, pos, LOOK_AHEAD_M);
-  const dx = ahead.x - pos.x;
-  const dz = ahead.z - pos.z;
-  if (Math.hypot(dx, dz) < 0.2) return DEFAULT_HEADING;
+  const closest = closestOnPath(path, pos);
+  const ahead = pointAlongPath(path, closest, LOOK_AHEAD_M);
+  // Face the course tangent ahead. Aiming from the ball toward that point
+  // swings the camera sideways whenever the ball drifts off the centerline.
+  const dx = ahead.x - closest.point.x;
+  const dz = ahead.z - closest.point.z;
+  if (Math.hypot(dx, dz) < 0.05) return DEFAULT_HEADING;
   return Math.atan2(dx, -dz);
 }
 
@@ -130,20 +132,41 @@ export function placeChaseCamera(
   const chase = chaseCamera(level);
   const forward = headingForward(yaw);
   const lift = Math.hypot(boardTilt.x, boardTilt.z) * CAMERA_TILT_LIFT;
-  camPos.set(
-    pos.x - forward.x * chase.distance,
-    pos.y + chase.height + lift,
-    pos.z - forward.z * chase.distance,
-  );
+  let distance = chase.distance;
+  // A long chase plus a turned heading swings the camera across a narrow tray
+  // and turns the view side-on. Shorten along the same heading so the camera
+  // stays behind the ball and the new path still runs away from the lens.
+  const lateral = Math.abs(forward.x) * distance;
+  if (lateral > CAMERA_MAX_LATERAL && Math.abs(forward.x) > 0.04) {
+    distance = Math.max(CAMERA_MIN_DISTANCE, CAMERA_MAX_LATERAL / Math.abs(forward.x));
+  }
+  camPos.set(pos.x - forward.x * distance, pos.y, pos.z - forward.z * distance);
   if (level.tray) {
-    // Stay over the tray width so a turned heading does not park the camera
-    // outside a side wall. Leave Z free: the spawn chase sits behind the near rim.
-    const inset = 0.45;
-    camPos.x = clamp(camPos.x, level.tray.minX + inset, level.tray.maxX - inset);
+    const minX = level.tray.minX - CAMERA_SIDE_MARGIN;
+    const maxX = level.tray.maxX + CAMERA_SIDE_MARGIN;
+    // Shorten along the heading instead of clamping X. A sideways clamp parks
+    // the camera beside the ball and turns the chase into a side view.
+    if ((camPos.x < minX || camPos.x > maxX) && Math.abs(forward.x) > 0.04) {
+      const bound = camPos.x < minX ? minX : maxX;
+      const shortened = (pos.x - bound) / forward.x;
+      if (shortened >= CAMERA_MIN_DISTANCE) {
+        distance = Math.min(distance, shortened);
+        camPos.x = pos.x - forward.x * distance;
+        camPos.z = pos.z - forward.z * distance;
+      }
+    }
+  }
+  const height = chase.height * (0.62 + 0.38 * (distance / chase.distance));
+  camPos.y = pos.y + height + lift;
+  if (level.tray) {
     const rimTop = level.tray.floorY + level.tray.rimHeight + 0.85;
     if (camPos.y < rimTop) camPos.y = rimTop;
   }
-  look.set(pos.x + forward.x * 2.4, pos.y + 0.2, pos.z + forward.z * 2.4);
+  look.set(
+    pos.x + forward.x * CAMERA_LOOK_AHEAD,
+    pos.y + 0.2,
+    pos.z + forward.z * CAMERA_LOOK_AHEAD,
+  );
 }
 
 export function boardTiltTarget(worldTilt: WorldTilt, tiltDegrees: number): { x: number; z: number } {
@@ -188,28 +211,49 @@ function rideCenter(piece: Piece): PathPoint | null {
   return { x: piece.position[0], y: piece.position[1], z: piece.position[2] };
 }
 
-function progress(point: PathPoint, spawn: PathPoint, dirX: number, dirZ: number, span: number): number {
-  return ((point.x - spawn.x) * dirX + (point.z - spawn.z) * dirZ) / span;
-}
+type PathHit = { index: number; t: number; point: PathPoint };
 
-function lookAhead(path: PathPoint[], pos: { x: number; z: number }, meters: number): PathPoint {
-  let nearest = 0;
-  let best = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < path.length; i++) {
-    const dist = Math.hypot(path[i].x - pos.x, path[i].z - pos.z);
-    if (dist < best) {
-      best = dist;
-      nearest = i;
+function closestOnPath(path: PathPoint[], pos: { x: number; z: number }): PathHit {
+  let best: PathHit = { index: 0, t: 0, point: path[0] };
+  let bestDist = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i];
+    const b = path[i + 1];
+    const abx = b.x - a.x;
+    const abz = b.z - a.z;
+    const len2 = abx * abx + abz * abz;
+    const t = len2 > 1e-6 ? clamp(((pos.x - a.x) * abx + (pos.z - a.z) * abz) / len2, 0, 1) : 0;
+    const point = { x: a.x + abx * t, y: a.y + (b.y - a.y) * t, z: a.z + abz * t };
+    const dist = Math.hypot(point.x - pos.x, point.z - pos.z);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = { index: i, t, point };
     }
   }
-  let traveled = 0;
-  let index = nearest;
-  while (index < path.length - 1 && traveled < meters) {
+  return best;
+}
+
+function pointAlongPath(path: PathPoint[], hit: PathHit, meters: number): PathPoint {
+  let remaining = meters;
+  let index = hit.index;
+  let point = hit.point;
+  while (index < path.length - 1 && remaining > 0) {
     const next = path[index + 1];
-    traveled += Math.hypot(next.x - path[index].x, next.z - path[index].z);
-    index += 1;
+    const seg = Math.hypot(next.x - point.x, next.z - point.z);
+    if (seg <= remaining) {
+      remaining -= seg;
+      point = next;
+      index += 1;
+      continue;
+    }
+    const u = seg > 1e-6 ? remaining / seg : 0;
+    return {
+      x: point.x + (next.x - point.x) * u,
+      y: point.y + (next.y - point.y) * u,
+      z: point.z + (next.z - point.z) * u,
+    };
   }
-  return path[index];
+  return path[path.length - 1];
 }
 
 function clamp(value: number, min: number, max: number): number {

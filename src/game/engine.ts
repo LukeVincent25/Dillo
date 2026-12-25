@@ -377,6 +377,7 @@ function run(
       boardTilt,
     );
     camera.position.copy(camPos);
+    camera.up.set(0, 1, 0);
     camera.lookAt(look);
   };
 
@@ -755,13 +756,23 @@ function run(
     if (pos.y >= trayFloor) tiltPivot.set(pos.x, pos.y, pos.z);
     else tiltPivot.set(pos.x, tiltPivot.y, pos.z);
     const vel = ballBody.linvel();
-    headingYaw = updateChaseHeading(headingYaw, coursePath, pos, vel.x, vel.z, dt);
+    // A paused body keeps its last velocity. Settle the chase heading on the
+    // course instead of letting that frozen sideways speed hold the camera off the lane.
+    headingYaw = updateChaseHeading(
+      headingYaw,
+      coursePath,
+      pos,
+      paused ? 0 : vel.x,
+      paused ? 0 : vel.z,
+      dt,
+    );
     boardTilt = smoothBoardTilt(boardTilt, boardTiltTarget(lastWorldTilt, level.tuning?.tiltDegrees ?? 24), dt);
     applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
 
     placeChaseCamera(camPos, look, level, pos, headingYaw, boardTilt);
-    const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.pow(0.0008, dt);
+    const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.exp(-16 * dt);
     camera.position.lerp(camPos, follow);
+    camera.up.set(0, 1, 0);
     camera.lookAt(look);
     sunLight.position.set(pos.x + sunOffset.x, pos.y + sunOffset.y, pos.z + sunOffset.z);
     sunLight.target.position.set(pos.x, pos.y, pos.z);
@@ -783,6 +794,7 @@ function run(
     boardTilt,
   );
   camera.position.copy(camPos);
+  camera.up.set(0, 1, 0);
   camera.lookAt(look);
   if (options.autoStart && needsMotionTap() && !session.motionSettled) holdForMotionTap();
   else if (options.autoStart) void beginPlay(true);
