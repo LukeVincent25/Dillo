@@ -4,21 +4,17 @@ import type { LevelDefinition, Piece } from "./types";
 /** Yaw 0 faces −Z, matching the original chase camera down the course. */
 export const DEFAULT_HEADING = 0;
 
-const LOOK_AHEAD_M = 1.7;
-const HEADING_FOLLOW = 7.4;
-const HEADING_MAX_RATE = 6.4;
+const LOOK_AHEAD_M = 2.4;
+const HEADING_FOLLOW = 6.2;
+const HEADING_MAX_RATE = 4.8;
 const TRAVEL_SPEED = 0.7;
-const TRAVEL_COURSE_KEEP = 0.18;
+const TRAVEL_COURSE_LIMIT = 0.28;
 const BOARD_TILT_FOLLOW = 10;
 const BOARD_TILT_SCALE = 0.48;
 const CAMERA_TILT_LIFT = 4.4;
-const CAMERA_LOOK_AHEAD = 4.2;
-const CAMERA_COURSE_AHEAD = 5.4;
-const CAMERA_TURN_AHEAD = 4.6;
-const CAMERA_LOOK_BALL = 0.6;
-const CAMERA_TURN_LIFT = 0.55;
-const CAMERA_RIM_CLEARANCE = 2.55;
-const CAMERA_TRAY_INSET = 0.4;
+const CAMERA_LOOK_AHEAD = 5.2;
+const CAMERA_TURN_LIFT = 0.35;
+const CAMERA_RIM_CLEARANCE = 2.4;
 
 export type ChaseView = { distance: number; height: number };
 
@@ -100,9 +96,9 @@ export function courseHeadingAt(path: PathPoint[], pos: { x: number; z: number }
 }
 
 /**
- * Sit behind the direction of travel. A left or right turn can swing the
- * heading through a quarter turn; the shallow lane centerline alone cannot.
- * Course heading is only a light guide, and the fallback when the ball is slow.
+ * Sit behind the lane the ball is riding. The course tangent is the heading
+ * through a corner. Travel can nudge that heading, but a sideways slide must
+ * not swing the camera across the tray.
  */
 export function updateChaseHeading(
   yaw: number,
@@ -117,7 +113,8 @@ export function updateChaseHeading(
   const speed = Math.hypot(velX, velZ);
   if (speed >= TRAVEL_SPEED) {
     const travel = Math.atan2(velX, -velZ);
-    target = wrapAngle(travel + wrapAngle(course - travel) * TRAVEL_COURSE_KEEP);
+    const offCourse = clamp(wrapAngle(travel - course), -TRAVEL_COURSE_LIMIT, TRAVEL_COURSE_LIMIT);
+    target = wrapAngle(course + offCourse * 0.2);
   }
   const delta = wrapAngle(target - yaw);
   const follow = 1 - Math.exp(-HEADING_FOLLOW * dt);
@@ -132,13 +129,12 @@ export function placeChaseCamera(
   pos: { x: number; y: number; z: number },
   yaw: number,
   boardTilt: { x: number; z: number } = { x: 0, z: 0 },
-  path: PathPoint[] = [],
 ): void {
   const chase = chaseCamera(level);
   const forward = headingForward(yaw);
   const lift = Math.hypot(boardTilt.x, boardTilt.z) * CAMERA_TILT_LIFT;
-  // Stay a full chase behind the ball along the travel heading. A quarter turn
-  // puts that point outside the side rim; pulling in parks the camera in the wall.
+  // Stay a full chase behind the ball along the lane heading. If that point
+  // lands past the side rim, keep the camera outside and look over the wall.
   camPos.set(
     pos.x - forward.x * chase.distance,
     pos.y,
@@ -156,46 +152,13 @@ export function placeChaseCamera(
     const clearance = outside ? CAMERA_RIM_CLEARANCE : 0.85;
     if (camPos.y < rimTop + clearance) camPos.y = rimTop + clearance;
   }
-  // Look down the upcoming deck, not along a slide that points into the rim.
-  // The camera stays behind travel; the aim stays on the path the player needs.
-  const aim = chaseLookTarget(level, pos, forward, path);
-  look.set(aim.x, aim.y, aim.z);
-}
-
-function chaseLookTarget(
-  level: LevelDefinition,
-  pos: { x: number; y: number; z: number },
-  forward: THREE.Vector3,
-  path: PathPoint[],
-): PathPoint {
-  const turned = Math.min(1, Math.abs(forward.x));
-  const aheadM = CAMERA_COURSE_AHEAD + (CAMERA_TURN_AHEAD - CAMERA_COURSE_AHEAD) * turned;
-  let aim: PathPoint;
-  if (path.length >= 2) {
-    const hit = closestOnPath(path, pos);
-    aim = pointAlongPath(path, hit, aheadM);
-  } else {
-    aim = {
-      x: pos.x + forward.x * CAMERA_LOOK_AHEAD,
-      y: pos.y,
-      z: pos.z + forward.z * CAMERA_LOOK_AHEAD,
-    };
-  }
-  if (level.tray) {
-    aim = {
-      x: clamp(aim.x, level.tray.minX + CAMERA_TRAY_INSET, level.tray.maxX - CAMERA_TRAY_INSET),
-      y: aim.y,
-      z: clamp(aim.z, level.tray.minZ + CAMERA_TRAY_INSET, level.tray.maxZ - CAMERA_TRAY_INSET),
-    };
-  }
-  // On a straight, look down the lane. Through a sideways turn, hold the ball
-  // in frame while the look still reaches the next deck.
-  const held = CAMERA_LOOK_BALL * turned;
-  return {
-    x: pos.x * held + aim.x * (1 - held),
-    y: pos.y * held + (aim.y + 0.18) * (1 - held),
-    z: pos.z * held + aim.z * (1 - held),
-  };
+  // Look down the same heading the camera sits behind, so the lane stays
+  // ahead of the ball the way the start view looks down the opening lane.
+  look.set(
+    pos.x + forward.x * CAMERA_LOOK_AHEAD,
+    pos.y + 0.2,
+    pos.z + forward.z * CAMERA_LOOK_AHEAD,
+  );
 }
 
 export function boardTiltTarget(worldTilt: WorldTilt, tiltDegrees: number): { x: number; z: number } {

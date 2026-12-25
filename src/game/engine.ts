@@ -375,7 +375,6 @@ function run(
       },
       headingYaw,
       boardTilt,
-      coursePath,
     );
     camera.position.copy(camPos);
     camera.up.set(0, 1, 0);
@@ -765,7 +764,7 @@ function run(
     boardTilt = smoothBoardTilt(boardTilt, boardTiltTarget(lastWorldTilt, level.tuning?.tiltDegrees ?? 24), dt);
     applyBoardVisualTilt(boardRoot, boardInner, tiltPivot, boardTilt);
 
-    placeChaseCamera(camPos, look, level, pos, headingYaw, boardTilt, coursePath);
+    placeChaseCamera(camPos, look, level, pos, headingYaw, boardTilt);
     const follow = blasting ? 1 - Math.pow(0.00002, dt) : 1 - Math.exp(-16 * dt);
     camera.position.lerp(camPos, follow);
     camera.up.set(0, 1, 0);
@@ -788,7 +787,6 @@ function run(
     },
     headingYaw,
     boardTilt,
-    coursePath,
   );
   camera.position.copy(camPos);
   camera.up.set(0, 1, 0);
