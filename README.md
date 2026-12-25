@@ -58,7 +58,7 @@ Hats unlock as you reach later levels. Hats are visual only.
 
 Scores persist in the `scores` table. The published app stores them in Postgres. Local development stores them in `.pglite/`, so a restart of `npm run dev` still lists scores that were saved earlier. Responses use `Cache-Control: no-store`.
 
-A course clear does not save a score. The sky blast opens the next level. A score saves only when the run ends at 0 lives. The game-over card shows that score and the board.
+A course clear does not save a score. The sky blast opens the next level. When the run ends, by a last-level clear or by losing every life, the card shows the score, a name field, and **Save Score**. The score is stored only after that button is used. The last saved name is offered as the default on the next run.
 
 ### `GET /api/scores?level=1`
 
@@ -104,7 +104,7 @@ Rules:
 - `score`: integer from 0 to 81000. Each cleared course adds remaining seconds times 10, plus 500 for each life left
 - `level`: integer from 1 to 30
 - `timeMs`: integer from 0 to 120000
-- `lives`: must be `0`. Scores save only when all lives are lost
+- `lives`: integer from 0 to 3. A lost run sends `0`. A finished campaign can send the lives left.
 
 A saved score returns `201` and the stored row. Invalid input returns `400` with an `error` string. A database failure returns `500` with an `error` string.
 
@@ -135,4 +135,5 @@ That script submits a score, lists it, and checks that invalid scores are reject
 - Open the page. Level 1 begins.
 - Clear the ramp and the narrow strip, then roll into the hole. The hole blasts the armadillo up and continues into the next level.
 - Win, restart, 3 lives, and a 2-minute timer are on the level.
-- At 0 lives the run is over.
+- At 0 lives the run is over. Enter a name and use Save Score to record it.
+- Clearing the last course also ends the run and offers the same save.

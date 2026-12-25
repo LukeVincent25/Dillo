@@ -305,6 +305,11 @@ form {
   display: grid;
   gap: 8px;
   margin-top: 14px;
+  text-align: left;
+}
+
+form button[type="submit"] {
+  width: 100%;
 }
 
 label {
@@ -348,6 +353,10 @@ ol {
 
 .start-card [data-primary] {
   width: 100%;
+}
+
+.start-card form label {
+  color: var(--muted);
 }
 
 .score-value {

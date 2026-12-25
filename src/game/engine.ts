@@ -56,7 +56,13 @@ import { buildStoreEnvironment } from "./storeEnvironment";
 import type { GamePhase, LevelDefinition } from "./types";
 import { validateLevel } from "./validateLevel";
 import { bindViewport, lockPlayfieldGestures, readViewportSize } from "./viewport";
-import { listClientScores, listTopClientScores, saveClientScore } from "@/lib/clientScores";
+import {
+  listClientScores,
+  listTopClientScores,
+  persistLastPlayerName,
+  readLastPlayerName,
+  saveClientScore,
+} from "@/lib/clientScores";
 
 const FAIL_HOLD_MS = 1600;
 
@@ -268,6 +274,7 @@ function run(
   let failTimer = 0;
   let unlockedThisWin: HatId[] = [];
   let savingScore = false;
+  let scoreSaved = false;
   let holeEntered = false;
   let blasting = false;
   let blastTimer = 0;
@@ -340,10 +347,13 @@ function run(
         timeLeft,
         nextLevel: false,
       });
+      prepareScoreForm();
+      void refreshBoard(false);
     } else if (phase === "gameover") {
       hideStartMenu();
       ui.menuBtn.hidden = true;
       renderGameOver(ui, { levelId: level.id, score: session.score });
+      prepareScoreForm();
       void refreshBoard(false);
     } else {
       hideStartMenu();
@@ -406,7 +416,6 @@ function run(
       lives = 0;
       elapsed = level.timeLimitSec - timeLeft;
       setPhase("gameover");
-      void submitScore();
       return;
     }
     phase = "respawning";
@@ -556,29 +565,55 @@ function run(
 
   ui.form.onsubmit = (event) => {
     event.preventDefault();
+    void submitScore();
   };
 
+  function prepareScoreForm(): void {
+    ui.form.hidden = false;
+    if (!ui.name.value.trim()) ui.name.value = readLastPlayerName();
+    ui.name.disabled = scoreSaved;
+    ui.save.disabled = scoreSaved || savingScore;
+    ui.save.textContent = scoreSaved ? "Saved" : "Save Score";
+  }
+
   async function submitScore(): Promise<void> {
-    if (savingScore || phase !== "gameover") return;
+    if (savingScore || scoreSaved || (phase !== "gameover" && phase !== "won")) return;
+    const name = ui.name.value.trim();
+    persistLastPlayerName(name);
     savingScore = true;
+    ui.save.disabled = true;
     try {
       const result = await saveClientScore({
-        name: scoreName(),
+        name,
         score: session.score,
         level: level.id,
-        timeMs: Math.round(elapsed * 1000),
-        lives: 0,
+        timeMs: Math.min(120000, Math.max(0, Math.round(elapsed * 1000))),
+        lives: phase === "gameover" ? 0 : lives,
       });
-      if (!result.ok) return;
+      if (!result.ok) {
+        ui.status.hidden = false;
+        ui.status.textContent = result.error;
+        ui.save.disabled = false;
+        return;
+      }
+      scoreSaved = true;
+      ui.name.disabled = true;
+      ui.save.textContent = "Saved";
       await refreshBoard(false);
       if (result.source === "device") {
         ui.status.hidden = false;
         ui.status.textContent = "Scores are saved on this device. GitHub Pages cannot run the score server.";
+      } else {
+        ui.status.hidden = false;
+        ui.status.textContent = "Score saved.";
       }
     } catch {
-      return;
+      ui.status.hidden = false;
+      ui.status.textContent = "Could not save the score.";
+      ui.save.disabled = false;
     } finally {
       savingScore = false;
+      if (!scoreSaved) ui.save.disabled = false;
     }
   }
 
@@ -591,7 +626,7 @@ function run(
         item.textContent = `${row.name} ${row.score}`;
         ui.board.appendChild(item);
       }
-      if (board.note && (phase === "title" || phase === "gameover")) {
+      if (board.note && (phase === "title" || phase === "gameover" || phase === "won")) {
         ui.status.hidden = false;
         ui.status.textContent = board.note;
       }
@@ -895,16 +930,6 @@ function run(
     store.dispose();
     renderer.dispose();
   };
-}
-
-function scoreName(): string {
-  try {
-    const stored = window.localStorage.getItem("dillo-score-name")?.trim() ?? "";
-    if (/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,15}$/.test(stored)) return stored;
-  } catch {
-    /* Private mode can block storage. */
-  }
-  return "Dillo";
 }
 
 function activeGravity(built: BuiltLevel, body: RAPIER.RigidBody, level: LevelDefinition): THREE.Vector3 {

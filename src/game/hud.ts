@@ -16,6 +16,7 @@ export type GameHud = StartMenuUi & {
   primary: HTMLButtonElement;
   form: HTMLFormElement;
   name: HTMLInputElement;
+  save: HTMLButtonElement;
   board: HTMLOListElement;
   status: HTMLElement;
   playStatus: HTMLElement;
@@ -72,8 +73,19 @@ export function mountGameHud(root: HTMLElement, dev: boolean): GameHud {
         <button type="button" data-primary>Start</button>
         <button type="button" class="secondary" data-menu hidden></button>
         <form data-form hidden>
-          <input data-name maxlength="16" autocomplete="nickname" />
-          <button type="submit" data-save></button>
+          <label for="dillo-player-name">Name</label>
+          <input
+            id="dillo-player-name"
+            data-name
+            name="name"
+            maxlength="16"
+            autocomplete="nickname"
+            autocapitalize="words"
+            spellcheck="false"
+            enterkeyhint="done"
+            placeholder="Your name"
+          />
+          <button type="submit" data-save>Save Score</button>
         </form>
         <ol data-board hidden></ol>
         <p class="status" data-status hidden></p>
@@ -104,6 +116,7 @@ export function mountGameHud(root: HTMLElement, dev: boolean): GameHud {
     primary: root.querySelector("[data-primary]") as HTMLButtonElement,
     form: root.querySelector("[data-form]") as HTMLFormElement,
     name: root.querySelector("[data-name]") as HTMLInputElement,
+    save: root.querySelector("[data-save]") as HTMLButtonElement,
     board: root.querySelector("[data-board]") as HTMLOListElement,
     status: root.querySelector("[data-status]") as HTMLElement,
     playStatus: root.querySelector("[data-play-status]") as HTMLElement,
@@ -154,8 +167,8 @@ export function renderWin(
   hud.scoreValue.textContent = String(state.score);
   hud.primary.hidden = false;
   hud.primary.textContent = "Start";
-  hud.form.hidden = true;
-  hud.board.hidden = true;
+  showScoreForm(hud);
+  hud.board.hidden = false;
 }
 
 export function renderGameOver(hud: GameHud, state: { levelId: number; score: number }): void {
@@ -168,8 +181,15 @@ export function renderGameOver(hud: GameHud, state: { levelId: number; score: nu
   hud.scoreValue.textContent = String(state.score);
   hud.primary.hidden = false;
   hud.primary.textContent = "Start";
-  hud.form.hidden = true;
+  showScoreForm(hud);
   hud.board.hidden = false;
+}
+
+function showScoreForm(hud: GameHud): void {
+  hud.form.hidden = false;
+  hud.name.disabled = false;
+  hud.save.disabled = false;
+  hud.save.textContent = "Save Score";
 }
 
 export function hideResultOverlay(hud: GameHud): void {

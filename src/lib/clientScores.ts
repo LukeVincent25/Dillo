@@ -14,6 +14,7 @@ export type ScoreListResult = {
 };
 
 const STORAGE_KEY = "dillo.scores.v1";
+const NAME_KEY = "dillo-score-name";
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,15}$/;
 const MAX_SCORE = 30 * (120 * 10 + 3 * 500);
 const DEVICE_NOTE = "Scores are saved on this device. GitHub Pages cannot run the score server.";
@@ -56,9 +57,6 @@ export function validateLocalScore(input: {
   }
   if (!Number.isInteger(input.lives) || input.lives < 0 || input.lives > 3) {
     return { ok: false, error: "Lives must be from 0 to 3." };
-  }
-  if (input.lives !== 0) {
-    return { ok: false, error: "Scores save only when all lives are lost." };
   }
   if (input.score > MAX_SCORE) return { ok: false, error: "Score is higher than this ruleset allows." };
   return { ok: true, name };
@@ -121,6 +119,26 @@ export async function listTopClientScores(limit = 10): Promise<ScoreListResult> 
 
 export function deviceScoreNote(): string {
   return DEVICE_NOTE;
+}
+
+export function readLastPlayerName(): string {
+  try {
+    const stored = window.localStorage.getItem(NAME_KEY)?.trim() ?? "";
+    if (NAME_RE.test(stored)) return stored;
+  } catch {
+    /* Private mode can block storage. */
+  }
+  return "";
+}
+
+export function persistLastPlayerName(name: string): void {
+  const trimmed = name.trim();
+  if (!NAME_RE.test(trimmed)) return;
+  try {
+    window.localStorage.setItem(NAME_KEY, trimmed);
+  } catch {
+    /* Private mode can block storage. */
+  }
 }
 
 async function fetchLevelScores(level: number): Promise<ScoreListResult | null> {
