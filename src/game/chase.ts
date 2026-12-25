@@ -4,17 +4,21 @@ import type { LevelDefinition, Piece } from "./types";
 /** Yaw 0 faces −Z, matching the original chase camera down the course. */
 export const DEFAULT_HEADING = 0;
 
-const LOOK_AHEAD_M = 2.8;
-const HEADING_FOLLOW = 7.4;
-const HEADING_MAX_RATE = 6.4;
+const CORNER_BLEND_M = 1.05;
+const HEADING_FOLLOW = 6.4;
+const HEADING_MAX_RATE = 5.2;
 const TRAVEL_SPEED = 0.7;
-const TRAVEL_COURSE_KEEP = 0.16;
+const TRAVEL_ALIGN = 0.55;
+const TRAVEL_NUDGE = 0.22;
 const BOARD_TILT_FOLLOW = 10;
 const BOARD_TILT_SCALE = 0.48;
-const CAMERA_TILT_LIFT = 4.4;
-const CAMERA_LOOK_AHEAD = 5.2;
-const CAMERA_TURN_LIFT = 0.35;
+const CAMERA_TILT_LIFT = 1.15;
+const CAMERA_LOOK_AHEAD = 5.6;
+const CAMERA_TURN_DROP = 1.7;
+const CAMERA_TURN_PULL = 0.2;
 const CAMERA_RIM_CLEARANCE = 2.4;
+const CAMERA_LANE_SLACK = 2.4;
+const CAMERA_MIN_DISTANCE = 4.6;
 
 export type ChaseView = { distance: number; height: number };
 
@@ -74,9 +78,9 @@ export function buildCoursePath(level: LevelDefinition): PathPoint[] {
     if (Math.hypot(center.x - goal.x, center.z - goal.z) < 3.1) continue;
     const prev = path[path.length - 1];
     if (Math.hypot(center.x - prev.x, center.z - prev.z) < 0.35) continue;
-    // Twin lanes sit beside each other. Linking them would invent a sideways
-    // hop the ball never rides. A lane that continues across the tray is kept.
-    if (path.length >= 2 && sitsBesideLane(path, center)) continue;
+    // Pieces are authored in ride order, including the pads that turn a corner.
+    // Dropping a sideways step used to skip those pads and aim the camera down
+    // a diagonal, so a real turn looked into the wall instead of the next lane.
     path.push(center);
   }
   const last = path[path.length - 1];
@@ -86,19 +90,24 @@ export function buildCoursePath(level: LevelDefinition): PathPoint[] {
 
 export function courseHeadingAt(path: PathPoint[], pos: { x: number; z: number }): number {
   const closest = closestOnPath(path, pos);
-  const ahead = pointAlongPath(path, closest, LOOK_AHEAD_M);
-  // Face the course tangent ahead. Aiming from the ball toward that point
-  // swings the camera sideways whenever the ball drifts off the centerline.
-  const dx = ahead.x - closest.point.x;
-  const dz = ahead.z - closest.point.z;
-  if (Math.hypot(dx, dz) < 0.05) return DEFAULT_HEADING;
-  return Math.atan2(dx, -dz);
+  const here = segmentHeading(path, closest.index);
+  const nextIndex = closest.index + 1;
+  if (nextIndex >= path.length - 1) return here;
+  const end = path[nextIndex];
+  const remaining = Math.hypot(end.x - closest.point.x, end.z - closest.point.z);
+  // Hold the lane heading through the corner. Blending early aimed the camera
+  // down the following lane while the ball was still crossing, and the view
+  // slid off the deck.
+  if (remaining > CORNER_BLEND_M) return here;
+  const next = segmentHeading(path, nextIndex);
+  const t = 1 - remaining / CORNER_BLEND_M;
+  return wrapAngle(here + wrapAngle(next - here) * t);
 }
 
 /**
- * Sit behind the direction of travel. A right-angle corner swings the heading
- * by about a quarter turn. The course tangent is only a light guide, and the
- * fallback when the ball is slow.
+ * Sit behind the lane the ball is riding. A corner turns the course heading,
+ * and the camera follows that turn. A sideways slide or a wall bounce must not
+ * swing the view across the tray.
  */
 export function updateChaseHeading(
   yaw: number,
@@ -113,7 +122,10 @@ export function updateChaseHeading(
   const speed = Math.hypot(velX, velZ);
   if (speed >= TRAVEL_SPEED) {
     const travel = Math.atan2(velX, -velZ);
-    target = wrapAngle(travel + wrapAngle(course - travel) * TRAVEL_COURSE_KEEP);
+    const offCourse = wrapAngle(travel - course);
+    if (Math.abs(offCourse) <= TRAVEL_ALIGN) {
+      target = wrapAngle(course + offCourse * TRAVEL_NUDGE);
+    }
   }
   const delta = wrapAngle(target - yaw);
   const follow = 1 - Math.exp(-HEADING_FOLLOW * dt);
@@ -128,19 +140,17 @@ export function placeChaseCamera(
   pos: { x: number; y: number; z: number },
   yaw: number,
   boardTilt: { x: number; z: number } = { x: 0, z: 0 },
+  path: PathPoint[] = [],
 ): void {
   const chase = chaseCamera(level);
   const forward = headingForward(yaw);
   const lift = Math.hypot(boardTilt.x, boardTilt.z) * CAMERA_TILT_LIFT;
-  // Stay a full chase behind the ball along the lane heading. If that point
-  // lands past the side rim, keep the camera outside and look over the wall.
-  camPos.set(
-    pos.x - forward.x * chase.distance,
-    pos.y,
-    pos.z - forward.z * chase.distance,
-  );
-  const turnLift = Math.abs(forward.x) * CAMERA_TURN_LIFT;
-  camPos.y = pos.y + chase.height + lift + turnLift;
+  const turned = Math.abs(forward.x);
+  const distance = chaseDistance(path, pos, yaw, chase.distance) * (1 - turned * CAMERA_TURN_PULL);
+  // Stay behind the ball along the lane heading. A turned view sits a little
+  // closer and lower so the ball stays in frame and the new lane stays ahead.
+  camPos.set(pos.x - forward.x * distance, pos.y, pos.z - forward.z * distance);
+  camPos.y = pos.y + chase.height + lift - turned * CAMERA_TURN_DROP;
   if (level.tray) {
     const rimTop = level.tray.floorY + level.tray.rimHeight;
     const outside =
@@ -151,13 +161,7 @@ export function placeChaseCamera(
     const clearance = outside ? CAMERA_RIM_CLEARANCE : 0.85;
     if (camPos.y < rimTop + clearance) camPos.y = rimTop + clearance;
   }
-  // Look down the same heading the camera sits behind, so the lane stays
-  // ahead of the ball the way the start view looks down the opening lane.
-  look.set(
-    pos.x + forward.x * CAMERA_LOOK_AHEAD,
-    pos.y + 0.2,
-    pos.z + forward.z * CAMERA_LOOK_AHEAD,
-  );
+  aimDownCourse(look, level, pos, yaw, path);
 }
 
 export function boardTiltTarget(worldTilt: WorldTilt, tiltDegrees: number): { x: number; z: number } {
@@ -191,18 +195,28 @@ export function applyBoardVisualTilt(
   boardInner.position.set(-pivot.x, -pivot.y, -pivot.z);
 }
 
-function sitsBesideLane(path: PathPoint[], center: PathPoint): boolean {
-  const prev = path[path.length - 1];
-  const before = path[path.length - 2];
-  const travelX = prev.x - before.x;
-  const travelZ = prev.z - before.z;
-  const travel = Math.hypot(travelX, travelZ);
-  if (travel < 0.05) return false;
-  const dx = center.x - prev.x;
-  const dz = center.z - prev.z;
-  const along = (dx * travelX + dz * travelZ) / travel;
-  const side = Math.abs(dx * travelZ - dz * travelX) / travel;
-  return along < 0.45 && side > 0.8;
+function laneRemaining(path: PathPoint[], hit: PathHit, yaw: number): number {
+  let remaining = 0;
+  let index = hit.index;
+  let point = hit.point;
+  while (index < path.length - 1) {
+    const next = path[index + 1];
+    const segYaw = segmentHeading(path, index);
+    if (Math.abs(wrapAngle(segYaw - yaw)) > 0.6) break;
+    remaining += Math.hypot(next.x - point.x, next.z - point.z);
+    point = next;
+    index += 1;
+  }
+  return remaining;
+}
+
+function segmentHeading(path: PathPoint[], index: number): number {
+  const a = path[index];
+  const b = path[Math.min(index + 1, path.length - 1)];
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  if (Math.hypot(dx, dz) < 0.05) return DEFAULT_HEADING;
+  return Math.atan2(dx, -dz);
 }
 
 function rideCenter(piece: Piece): PathPoint | null {
@@ -263,4 +277,66 @@ function pointAlongPath(path: PathPoint[], hit: PathHit, meters: number): PathPo
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+function chaseDistance(
+  path: PathPoint[],
+  pos: { x: number; z: number },
+  yaw: number,
+  wanted: number,
+): number {
+  if (path.length < 2) return wanted;
+  const hit = closestOnPath(path, pos);
+  const lateral = laneLateral(path, hit, {
+    x: pos.x - Math.sin(yaw) * wanted,
+    z: pos.z + Math.cos(yaw) * wanted,
+  });
+  if (lateral <= CAMERA_LANE_SLACK) return wanted;
+  let distance = wanted;
+  while (distance > CAMERA_MIN_DISTANCE) {
+    distance = Math.max(CAMERA_MIN_DISTANCE, distance - 0.35);
+    const next = laneLateral(path, hit, {
+      x: pos.x - Math.sin(yaw) * distance,
+      z: pos.z + Math.cos(yaw) * distance,
+    });
+    if (next <= CAMERA_LANE_SLACK) return distance;
+  }
+  return CAMERA_MIN_DISTANCE;
+}
+
+function laneLateral(path: PathPoint[], hit: PathHit, point: { x: number; z: number }): number {
+  const a = path[hit.index];
+  const b = path[Math.min(hit.index + 1, path.length - 1)];
+  const abx = b.x - a.x;
+  const abz = b.z - a.z;
+  const len = Math.hypot(abx, abz);
+  if (len < 1e-4) return Math.hypot(point.x - hit.point.x, point.z - hit.point.z);
+  return Math.abs((point.x - a.x) * abz - (point.z - a.z) * abx) / len;
+}
+
+function aimDownCourse(
+  look: THREE.Vector3,
+  level: LevelDefinition,
+  pos: { x: number; y: number; z: number },
+  yaw: number,
+  path: PathPoint[],
+): void {
+  const forward = headingForward(yaw);
+  let x = pos.x + forward.x * CAMERA_LOOK_AHEAD;
+  let z = pos.z + forward.z * CAMERA_LOOK_AHEAD;
+  if (path.length >= 2) {
+    const hit = closestOnPath(path, pos);
+    const remaining = laneRemaining(path, hit, yaw);
+    // Look down the lane the camera is sitting behind. A straight run keeps
+    // the full chase look. A short corner stops before the end wall and still
+    // shows the pad that continues the path.
+    const ahead = Math.min(CAMERA_LOOK_AHEAD, Math.max(3.2, remaining + 1.6));
+    x = pos.x + forward.x * ahead;
+    z = pos.z + forward.z * ahead;
+  }
+  if (level.tray) {
+    x = clamp(x, level.tray.minX + 0.55, level.tray.maxX - 0.55);
+    z = clamp(z, level.tray.minZ + 0.55, level.tray.maxZ - 0.55);
+  }
+  look.set(x, pos.y + 0.42, z);
 }
